@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTrack Phase 1 — Asset &amp; Valuation Core (Epic PRD)</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --liquid: #0f766e;
+      --liquid-bg: #f0fdfa;
+      --liquid-border: #99f6e4;
+      --locked: #4338ca;
+      --locked-bg: #eef2ff;
+      --locked-border: #c7d2fe;
+      --accent: #0d9488;
+      --accent-dark: #115e59;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --sidebar-w: 276px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 24px;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--surface-muted);
+      color: var(--text);
+      padding: 0.14em 0.42em;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+
+    a {
+      color: var(--liquid);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Mobile Header */
+    .mobile-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mobile-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mobile-brand-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .menu-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .menu-btn:hover {
+      background: var(--surface-muted);
+    }
+
+    /* Layout Shell */
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 28px;
+      padding: 28px 24px 64px;
+      align-items: start;
+    }
+
+    /* Sticky Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 24px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-header {
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--liquid);
+      background: var(--liquid-bg);
+      border: 1px solid var(--liquid-border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .sidebar-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 0 0 6px;
+    }
+
+    .sidebar-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 12px 0 8px;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .toc-link:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .toc-link.active {
+      background: var(--liquid-bg);
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .id-index {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .id-group {
+      margin-bottom: 10px;
+    }
+
+    .id-group-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .id-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .mini-pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .mini-pill:hover {
+      border-color: var(--liquid);
+      color: var(--liquid);
+      background: var(--liquid-bg);
+      text-decoration: none;
+    }
+
+    /* Main Content */
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Hero Card */
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 30px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--liquid);
+      color: #ffffff;
+    }
+
+    .meta-chip {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.55rem, 2.5vw, 2.05rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .hero-summary {
+      margin: 0 0 16px;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      max-width: 78ch;
+    }
+
+    .sources-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Section Cards */
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--surface-muted);
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.32rem;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .section-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    h3.subhead {
+      margin: 24px 0 12px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3.subhead:first-of-type {
+      margin-top: 6px;
+    }
+
+    /* Anchor ID Badges */
+    .id-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--liquid-bg);
+      color: var(--accent-dark);
+      border: 1px solid var(--liquid-border);
+      flex-shrink: 0;
+      scroll-margin-top: 84px;
+    }
+
+    .id-badge.locked {
+      background: var(--locked-bg);
+      color: var(--locked);
+      border-color: var(--locked-border);
+    }
+
+    .id-badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: var(--warn-border);
+    }
+
+    .id-badge.neutral {
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+    }
+
+    /* Target Highlight Animation */
+    .anchor-item {
+      scroll-margin-top: 84px;
+      transition: box-shadow 0.25s, border-color 0.25s;
+    }
+
+    .anchor-item:target,
+    .anchor-item.flash-highlight {
+      border-color: var(--liquid);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .info-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px 16px;
+    }
+
+    .info-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .info-box p,
+    .info-box ul {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .info-box ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .non-goal-box {
+      margin-top: 14px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .non-goal-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--danger);
+    }
+
+    .non-goal-box ul {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* KR Cards */
+    .kr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kr-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px 16px;
+    }
+
+    .kr-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .kr-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .kr-desc {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .band-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .band-chip {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+    }
+
+    .band-chip.good {
+      background: var(--liquid-bg);
+      border-color: var(--liquid-border);
+      color: var(--accent-dark);
+    }
+
+    .band-chip.excellent {
+      background: var(--locked-bg);
+      border-color: var(--locked-border);
+      color: var(--locked);
+    }
+
+    /* Item List (Invariants, Journeys, FRs, Instrumentation, Stories, Open Questions) */
+    .item-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .item-refs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .ref-link {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .ref-link:hover {
+      border-color: var(--liquid);
+      color: var(--liquid);
+      background: var(--liquid-bg);
+      text-decoration: none;
+    }
+
+    .item-body {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* Nouns Grid */
+    .noun-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .noun-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .noun-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .noun-fields {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* SVG Visual Panels */
+    .diagram-panel {
+      margin-top: 18px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .diagram-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .diagram-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .diagram-caption {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 8px 0 0;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Filter Bar (used in Carry-Forward SVG & Coverage Matrix) */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--liquid);
+      color: var(--liquid);
+    }
+
+    .filter-btn.active {
+      background: var(--liquid);
+      border-color: var(--liquid);
+      color: #ffffff;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    thead th {
+      background: var(--surface-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-subtle);
+    }
+
+    .matrix-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 14px 0 12px;
+    }
+
+    .matrix-count {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .story-pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--locked-bg);
+      color: var(--locked);
+      border: 1px solid var(--locked-border);
+      margin-right: 4px;
+    }
+
+    .story-pill:hover {
+      background: var(--locked);
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .hidden-row {
+      display: none;
+    }
+
+    /* SVG Layer Highlight States */
+    .cf-layer {
+      transition: opacity 0.2s ease;
+    }
+
+    svg[data-focus="carry"] .cf-layer:not([data-group="carry"]):not([data-group="base"]) {
+      opacity: 0.22;
+    }
+
+    svg[data-focus="tie"] .cf-layer:not([data-group="tie"]):not([data-group="base"]) {
+      opacity: 0.22;
+    }
+
+    svg[data-focus="archive"] .cf-layer:not([data-group="archive"]):not([data-group="base"]) {
+      opacity: 0.22;
+    }
+
+    /* Mobile Drawer & Responsive Rules */
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 45;
+    }
+
+    @media (max-width: 1023px) {
+      .mobile-bar {
+        display: flex;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 16px 14px 48px;
+        gap: 16px;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(310px, 86vw);
+        max-height: 100vh;
+        border-radius: 0;
+        z-index: 50;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .backdrop.open {
+        display: block;
+      }
+
+      .hero,
+      section.card {
+        padding: 20px 16px;
+      }
+
+      .grid-2,
+      .kr-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      th, td {
+        padding: 9px 10px;
+        font-size: 0.85rem;
+      }
+
+      .diagram-panel {
+        padding: 12px;
+      }
+    }
+
+    @media print {
+      .mobile-bar,
+      .sidebar,
+      .backdrop,
+      .filter-bar {
+        display: none !important;
+      }
+
+      .layout {
+        display: block;
+        padding: 0;
+      }
+
+      section.card,
+      .hero {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="mobile-bar">
+    <div class="mobile-brand">
+      <span class="status-badge">Final</span>
+      <span class="mobile-brand-title">FinTrack Phase 1 — Epic PRD</span>
+    </div>
+    <button type="button" class="menu-btn" id="menuToggle" aria-expanded="false" aria-controls="sidebarNav">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      Contents
+    </button>
+  </header>
+
+  <div class="backdrop" id="navBackdrop"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebarNav" aria-label="Document Navigation">
+      <div class="sidebar-header">
+        <div class="doc-kicker">Epic PRD &middot; v1.1.0</div>
+        <h2 class="sidebar-title">FinTrack Phase 1 — Asset &amp; Valuation Core</h2>
+        <div class="sidebar-meta">
+          <span>Status: <strong>final</strong></span>
+          <span>Updated: <code>2026-12-02</code></span>
+        </div>
+      </div>
+
+      <div class="nav-label">Sections</div>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#context"><span>Context</span><span class="toc-num">01</span></a></li>
+        <li><a class="toc-link" href="#journeys-and-flows"><span>Journeys and flows</span><span class="toc-num">02</span></a></li>
+        <li><a class="toc-link" href="#requirements"><span>Requirements</span><span class="toc-num">03</span></a></li>
+        <li><a class="toc-link" href="#rules-edge-cases-and-failure-modes"><span>Rules &amp; edge cases</span><span class="toc-num">04</span></a></li>
+        <li><a class="toc-link" href="#instrumentation"><span>Instrumentation</span><span class="toc-num">05</span></a></li>
+        <li><a class="toc-link" href="#product-specifics"><span>Product specifics</span><span class="toc-num">06</span></a></li>
+        <li><a class="toc-link" href="#chunky-story-slice-map"><span>Story slice map</span><span class="toc-num">07</span></a></li>
+        <li><a class="toc-link" href="#open-questions"><span>Open questions</span><span class="toc-num">08</span></a></li>
+      </ul>
+
+      <div class="id-index">
+        <div class="id-group">
+          <div class="id-group-label">Key Results &amp; Invariants</div>
+          <div class="id-pills">
+            <a class="mini-pill" href="#KR-1">KR-1</a>
+            <a class="mini-pill" href="#KR-2">KR-2</a>
+            <a class="mini-pill" href="#INV-1">INV-1</a>
+            <a class="mini-pill" href="#INV-2">INV-2</a>
+            <a class="mini-pill" href="#INV-3">INV-3</a>
+            <a class="mini-pill" href="#INV-4">INV-4</a>
+          </div>
+        </div>
+        <div class="id-group">
+          <div class="id-group-label">User Journeys</div>
+          <div class="id-pills">
+            <a class="mini-pill" href="#UJ-1">UJ-1</a>
+            <a class="mini-pill" href="#UJ-2">UJ-2</a>
+            <a class="mini-pill" href="#UJ-3">UJ-3</a>
+            <a class="mini-pill" href="#UJ-4">UJ-4</a>
+            <a class="mini-pill" href="#UJ-5">UJ-5</a>
+          </div>
+        </div>
+        <div class="id-group">
+          <div class="id-group-label">Functional Requirements</div>
+          <div class="id-pills">
+            <a class="mini-pill" href="#FR-1">FR-1</a>
+            <a class="mini-pill" href="#FR-2">FR-2</a>
+            <a class="mini-pill" href="#FR-3">FR-3</a>
+            <a class="mini-pill" href="#FR-4">FR-4</a>
+            <a class="mini-pill" href="#FR-5">FR-5</a>
+            <a class="mini-pill" href="#FR-6">FR-6</a>
+            <a class="mini-pill" href="#FR-7">FR-7</a>
+            <a class="mini-pill" href="#FR-8">FR-8</a>
+            <a class="mini-pill" href="#FR-9">FR-9</a>
+            <a class="mini-pill" href="#FR-10">FR-10</a>
+            <a class="mini-pill" href="#FR-11">FR-11</a>
+            <a class="mini-pill" href="#FR-12">FR-12</a>
+            <a class="mini-pill" href="#FR-13">FR-13</a>
+          </div>
+        </div>
+        <div class="id-group">
+          <div class="id-group-label">Instrumentation, Slices &amp; OQs</div>
+          <div class="id-pills">
+            <a class="mini-pill" href="#INST-1">INST-1</a>
+            <a class="mini-pill" href="#INST-2">INST-2</a>
+            <a class="mini-pill" href="#INST-3">INST-3</a>
+            <a class="mini-pill" href="#S1">S1</a>
+            <a class="mini-pill" href="#S2">S2</a>
+            <a class="mini-pill" href="#S3">S3</a>
+            <a class="mini-pill" href="#S4">S4</a>
+            <a class="mini-pill" href="#OQ-1">OQ-1</a>
+            <a class="mini-pill" href="#OQ-2">OQ-2</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Hero -->
+      <header class="hero">
+        <div class="hero-top">
+          <div class="badge-row">
+            <span class="status-badge">Final</span>
+            <span class="meta-chip">Label: Epic PRD</span>
+            <span class="meta-chip">Template: <code>prd-epic</code></span>
+            <span class="meta-chip tabular">Version: <code>1.1.0</code></span>
+          </div>
+          <div class="badge-row">
+            <span class="meta-chip tabular">Created: <code>2026-12-02</code></span>
+            <span class="meta-chip tabular">Updated: <code>2026-12-02</code></span>
+          </div>
+        </div>
+        <h1>FinTrack Phase 1 — Asset &amp; Valuation Core</h1>
+        <p class="hero-summary">
+          A calm, 100% offline-first, privacy-first consumer Flutter mobile ledger for solo individuals to capture periodic total category valuations in <code>INR (₹)</code> and track actual wealth growth across <code>Liquid</code> and <code>Locked</code> holdings without daily expense-tracking noise or bank-account linking.
+        </p>
+        <div class="sources-bar">
+          <strong>Sources:</strong>
+          <code>../../brainstorm-fintrack-personal-app/brainstorm-fintrack-personal-app.md</code>
+          <code>../../brainstorm-fintrack-personal-app/phase-1-blueprint.md</code>
+        </div>
+      </header>
+
+      <!-- 1. Context -->
+      <section class="card" id="context">
+        <div class="section-header">
+          <h2>Context</h2>
+          <span class="section-sub">Problem, non-goals, key results, invariants, and nouns</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="info-box">
+            <h4>Problem &amp; User</h4>
+            <p>
+              Solo individuals tracking personal financial assets across scattered external sources (bank FDs, stocks, mutual funds, PPF) lack a calm, 100% offline-first, privacy-first mobile tool to capture periodic total valuations in <code>INR (₹)</code> and track actual wealth growth without daily expense-tracking noise or bank-account linking.
+            </p>
+          </div>
+          <div class="info-box">
+            <h4>Distribution Stakes</h4>
+            <p>
+              Built for daily personal use, public launch (iOS App Store &amp; Google Play Store), and open-source showcase.
+            </p>
+          </div>
+        </div>
+
+        <div class="non-goal-box">
+          <h4>Explicit Non-Goals (Out for Phase 1)</h4>
+          <ul>
+            <li>Daily expense or cashflow/budget tracking.</li>
+            <li>Financial Goals module (deferred to Phase 2+, strictly decoupled from asset categories).</li>
+            <li>Expected/Ideal trend lines and Goal-vs-Actual graph overlays (Phase 1 graphs show actual valuation trends only).</li>
+            <li>Export/Import device-transfer backup (deferred to Phase 2+).</li>
+          </ul>
+        </div>
+
+        <h3 class="subhead">Key Results &amp; Bands</h3>
+        <div class="kr-grid">
+          <div class="kr-card anchor-item" id="KR-1">
+            <div class="kr-head">
+              <span class="id-badge">KR-1</span>
+              <span class="kr-title">Check-in speed</span>
+            </div>
+            <p class="kr-desc">
+              Time from opening FinTrack to saving a category valuation check-in; measured via local timing benchmark during personal dogfooding (<a class="ref-link" href="#INST-1">INST-1</a>).
+            </p>
+            <div class="band-row tabular">
+              <span class="band-chip">Passable: &lt; 12s</span>
+              <span class="band-chip good">Good: &lt; 8s</span>
+              <span class="band-chip excellent">Excellent: &lt; 5s</span>
+            </div>
+          </div>
+
+          <div class="kr-card anchor-item" id="KR-2">
+            <div class="kr-head">
+              <span class="id-badge">KR-2</span>
+              <span class="kr-title">Habit &amp; launch quality</span>
+            </div>
+            <p class="kr-desc">
+              Sustained weekly/bi-weekly check-ins across personal portfolio and zero local data-loss or crash defects across iOS &amp; Android release builds (<a class="ref-link" href="#INST-2">INST-2</a>, <a class="ref-link" href="#INST-3">INST-3</a>).
+            </p>
+            <div class="band-row tabular">
+              <span class="band-chip">Passable: 2 weeks</span>
+              <span class="band-chip good">Good: 4 weeks</span>
+              <span class="band-chip excellent">Excellent: 8+ weeks (zero spreadsheet fallback)</span>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="subhead">Core Invariants</h3>
+        <div class="item-stack">
+          <div class="item-card anchor-item" id="INV-1">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">INV-1</span>
+                <span>Offline-first &amp; zero-server privacy</span>
+              </div>
+            </div>
+            <p class="item-body">
+              All category and valuation data lives strictly on-device with no account login, cloud sync, or analytics telemetry.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="INV-2">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">INV-2</span>
+                <span>Category-level absolute check-ins</span>
+              </div>
+            </div>
+            <p class="item-body">
+              Users enter current total category valuation in <code>INR (₹)</code> (not deltas), preserving full timestamped logs (including multiple entries on the same date).
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="INV-3">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">INV-3</span>
+                <span>Carry-forward continuity</span>
+              </div>
+            </div>
+            <p class="item-body">
+              Portfolio Total Worth and <code>Liquid</code> vs. <code>Locked</code> curves on any date <em>t</em> reflect each category's latest entry (<code>entry_date &lt;= t</code>, tie-broken by latest creation timestamp) while honoring archive cutoffs.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="INV-4">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">INV-4</span>
+                <span>Non-destructive archival</span>
+              </div>
+            </div>
+            <p class="item-body">
+              Deleting a category archives it instead of erasing historical valuation records; archived categories drop out of current Dashboard Total Worth from the archive date onward and can be unarchived later.
+            </p>
+          </div>
+        </div>
+
+        <h3 class="subhead">Core Nouns &amp; Systems</h3>
+        <div class="noun-grid">
+          <div class="noun-card">
+            <div class="noun-name">Dynamic Category</div>
+            <div class="noun-fields"><code>name</code>, <code>Liquid</code> | <code>Locked</code>, optional <code>icon</code>/<code>color</code>, <code>archived_at</code></div>
+          </div>
+          <div class="noun-card">
+            <div class="noun-name">Valuation Entry</div>
+            <div class="noun-fields"><code>category</code>, <code>amount_inr</code>, <code>entry_date</code>, <code>created_at</code></div>
+          </div>
+          <div class="noun-card">
+            <div class="noun-name">Surfaces &amp; Views</div>
+            <div class="noun-fields">Home Dashboard, Inline Check-in Sheet, Actual Valuation Trend Graph</div>
+          </div>
+          <div class="noun-card">
+            <div class="noun-name">Persistence Layer</div>
+            <div class="noun-fields">Local On-Device Store (strictly offline, zero network)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Journeys and flows -->
+      <section class="card" id="journeys-and-flows">
+        <div class="section-header">
+          <h2>Journeys and flows</h2>
+          <span class="section-sub">End-to-end user journeys and navigation flow</span>
+        </div>
+
+        <div class="item-stack">
+          <div class="item-card anchor-item" id="UJ-1">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">UJ-1</span>
+                <span>First-Launch Starter Portfolio</span>
+              </div>
+              <div class="item-refs">
+                <a class="ref-link" href="#FR-1">FR-1</a>
+                <a class="ref-link" href="#FR-2">FR-2</a>
+                <a class="ref-link" href="#FR-11">FR-11</a>
+              </div>
+            </div>
+            <p class="item-body">
+              User installs and opens FinTrack for the first time; the app pre-seeds editable starter asset categories (<code>Fixed Deposit</code> [Liquid], <code>Stock</code> [Liquid], <code>Mutual Fund</code> [Liquid], <code>PPF</code> [Locked]) formatted in <code>INR (₹)</code> using Indian lakh/crore grouping so the dashboard is immediately clear and ready for check-in.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="UJ-2">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">UJ-2</span>
+                <span>Instant Wealth Snapshot on Open</span>
+              </div>
+              <div class="item-refs">
+                <a class="ref-link" href="#FR-3">FR-3</a>
+                <a class="ref-link" href="#FR-4">FR-4</a>
+                <a class="ref-link" href="#FR-10">FR-10</a>
+                <a class="ref-link" href="#FR-11">FR-11</a>
+              </div>
+            </div>
+            <p class="item-body">
+              User opens FinTrack directly to the Home Dashboard showing Total Net Worth (<code>₹</code>), <code>Liquid</code> vs. <code>Locked</code> wealth split, the interactive actual Total Worth trend graph (<code>1M</code>, <code>3M</code>, <code>6M</code>, <code>1Y</code>, <code>All</code>), and active category cards with latest valuation and staleness indicators.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="UJ-3">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">UJ-3</span>
+                <span>Inline <code>+</code> Valuation Check-In (Today or Historical)</span>
+              </div>
+              <div class="item-refs">
+                <a class="ref-link" href="#FR-5">FR-5</a>
+                <a class="ref-link" href="#FR-6">FR-6</a>
+                <a class="ref-link" href="#FR-7">FR-7</a>
+                <a class="ref-link" href="#FR-8">FR-8</a>
+              </div>
+            </div>
+            <p class="item-body">
+              User taps <code>+</code> on an active category card, sees the previous valuation for context, enters the current total (using optional inline math) while viewing a real-time delta and percentage preview, optionally edits <code>entry_date</code> (default today) to backfill historical data, and saves with haptic feedback and animated dashboard/graph updates; multiple entries on the same date are preserved with timestamps.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="UJ-4">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">UJ-4</span>
+                <span>Category Audit &amp; Entry Correction</span>
+              </div>
+              <div class="item-refs">
+                <a class="ref-link" href="#FR-9">FR-9</a>
+                <a class="ref-link" href="#FR-10">FR-10</a>
+              </div>
+            </div>
+            <p class="item-body">
+              User taps a category card to view its actual valuation trend graph (<code>1M</code>, <code>3M</code>, <code>6M</code>, <code>1Y</code>, <code>All</code>) and reverse-chronological timestamped entry log, then edits (<code>amount</code>, <code>entry_date</code>) or deletes an erroneous entry, immediately recalculating Dashboard totals and trend curves.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="UJ-5">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">UJ-5</span>
+                <span>Dynamic Category Creation, Archival &amp; Unarchival</span>
+              </div>
+              <div class="item-refs">
+                <a class="ref-link" href="#FR-2">FR-2</a>
+                <a class="ref-link" href="#FR-12">FR-12</a>
+                <a class="ref-link" href="#FR-13">FR-13</a>
+              </div>
+            </div>
+            <p class="item-body">
+              User opens Category Management to create or edit custom asset categories (<code>name</code>, <code>Liquid</code>/<code>Locked</code>, optional <code>icon</code>/<code>color</code>), archive an unused category (removing it from current Dashboard Total Worth while keeping its history intact up to the archive date), or view and unarchive an archived category.
+            </p>
+          </div>
+        </div>
+
+        <!-- Inline SVG 1: User Navigation Flow -->
+        <div class="diagram-panel">
+          <div class="diagram-header">
+            <h3 class="diagram-title">Navigation &amp; Core Check-In Flow (4 Focused Surfaces)</h3>
+          </div>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 860 350" role="img" aria-label="FinTrack navigation flow across Home Dashboard, Inline Check-in Sheet, Category Detail, and Category Manager">
+              <defs>
+                <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0f766e"/>
+                </marker>
+                <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+                </marker>
+                <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4338ca"/>
+                </marker>
+              </defs>
+
+              <rect x="0" y="0" width="860" height="350" fill="#ffffff"/>
+
+              <!-- Edges -->
+              <!-- A -> B (Tap '+' on Category Card) -->
+              <path d="M 134 106 C 134 52, 220 48, 314 52" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
+              <rect x="138" y="24" width="160" height="22" rx="11" fill="#f0fdfa" stroke="#99f6e4"/>
+              <text x="218" y="39" text-anchor="middle" font-size="11.5" font-weight="600" fill="#115e59">Tap '+' on Category Card</text>
+
+              <!-- B -> A (Save with Haptic Feedback) -->
+              <path d="M 320 96 C 276 96, 266 130, 248 134" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arrowTeal)"/>
+              <rect x="176" y="72" width="166" height="22" rx="11" fill="#ffffff" stroke="#99f6e4"/>
+              <text x="259" y="87" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">Save + Haptic Feedback</text>
+
+              <!-- A -> D (Manage Categories) -->
+              <path d="M 244 172 L 604 172" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arrowSlate)"/>
+              <rect x="364" y="160" width="142" height="24" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+              <text x="435" y="176" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Manage Categories</text>
+
+              <!-- A -> C (Tap Category Card) -->
+              <path d="M 134 236 C 134 282, 220 282, 314 276" fill="none" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arrowIndigo)"/>
+              <rect x="148" y="288" width="136" height="22" rx="11" fill="#eef2ff" stroke="#c7d2fe"/>
+              <text x="216" y="303" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4338ca">Tap Category Card</text>
+
+              <!-- C -> C (Edit / Delete Entry) -->
+              <path d="M 562 246 C 618 242, 618 300, 566 296" fill="none" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arrowIndigo)"/>
+              <rect x="614" y="259" width="132" height="24" rx="12" fill="#eef2ff" stroke="#c7d2fe"/>
+              <text x="680" y="275" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4338ca">Edit / Delete Entry</text>
+
+              <!-- Node A: Home Dashboard -->
+              <g>
+                <rect x="24" y="106" width="220" height="130" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+                <rect x="38" y="118" width="84" height="20" rx="10" fill="#0f766e"/>
+                <text x="80" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">SURFACE 1</text>
+                <text x="38" y="160" font-size="14.5" font-weight="700" fill="#0f172a">Home Dashboard</text>
+                <text x="38" y="182" font-size="11.5" fill="#334155">&#8226; Total Worth in INR (&#8377;)</text>
+                <text x="38" y="199" font-size="11.5" fill="#334155">&#8226; Liquid vs. Locked split</text>
+                <text x="38" y="216" font-size="11.5" fill="#334155">&#8226; Actual Trend Graph &amp; cards</text>
+              </g>
+
+              <!-- Node B: Inline Check-in Sheet -->
+              <g>
+                <rect x="320" y="18" width="242" height="106" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+                <rect x="334" y="30" width="84" height="20" rx="10" fill="#0d9488"/>
+                <text x="376" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">SURFACE 2</text>
+                <text x="334" y="69" font-size="14" font-weight="700" fill="#0f172a">Inline '+' Check-in Sheet</text>
+                <text x="334" y="90" font-size="11.5" fill="#334155">&#8226; Prev value + inline math</text>
+                <text x="334" y="107" font-size="11.5" fill="#334155">&#8226; Live delta / % + editable date</text>
+              </g>
+
+              <!-- Node C: Category Detail -->
+              <g>
+                <rect x="320" y="218" width="242" height="110" rx="12" fill="#ffffff" stroke="#4338ca" stroke-width="2"/>
+                <rect x="334" y="230" width="84" height="20" rx="10" fill="#4338ca"/>
+                <text x="376" y="244" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">SURFACE 3</text>
+                <text x="334" y="270" font-size="14" font-weight="700" fill="#0f172a">Category Detail</text>
+                <text x="334" y="291" font-size="11.5" fill="#334155">&#8226; Actual Trend Graph (1M–All)</text>
+                <text x="334" y="308" font-size="11.5" fill="#334155">&#8226; Timestamped Audit Log</text>
+              </g>
+
+              <!-- Node D: Category Manager -->
+              <g>
+                <rect x="610" y="114" width="226" height="116" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+                <rect x="624" y="126" width="84" height="20" rx="10" fill="#475569"/>
+                <text x="666" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">SURFACE 4</text>
+                <text x="624" y="166" font-size="14" font-weight="700" fill="#0f172a">Category Management</text>
+                <text x="624" y="187" font-size="11.5" fill="#334155">&#8226; Create / Edit (Liquid/Locked)</text>
+                <text x="624" y="204" font-size="11.5" fill="#334155">&#8226; Non-destructive Archive</text>
+                <text x="624" y="221" font-size="11.5" fill="#334155">&#8226; Inspect &amp; Unarchive</text>
+              </g>
+            </svg>
+          </div>
+          <p class="diagram-caption">
+            Navigation across the four Phase 1 surfaces (<a href="#product-specifics">Product specifics</a>): Home Dashboard, Inline <code>+</code> Check-in Sheet, Category Detail, and Category Management.
+          </p>
+        </div>
+
+        <!-- Inline SVG 2: Liquid vs Locked Split & Starter Portfolio -->
+        <div class="diagram-panel">
+          <div class="diagram-header">
+            <h3 class="diagram-title">Liquid vs. Locked Wealth Split &amp; Pre-Seeded Starter Portfolio</h3>
+          </div>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 860 284" role="img" aria-label="Pre-seeded starter categories mapped to Liquid and Locked wealth buckets feeding into Dashboard Total Net Worth in INR">
+              <defs>
+                <marker id="flowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0f766e"/>
+                </marker>
+                <marker id="flowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4338ca"/>
+                </marker>
+              </defs>
+
+              <rect x="0" y="0" width="860" height="284" fill="#ffffff"/>
+
+              <!-- Column Headers -->
+              <text x="24" y="28" font-size="11.5" font-weight="700" fill="#64748b">1. STARTER CATEGORIES (FR-1, FR-2)</text>
+              <text x="342" y="28" font-size="11.5" font-weight="700" fill="#64748b">2. LIQUIDITY SPLIT (FR-3, FR-4)</text>
+              <text x="614" y="28" font-size="11.5" font-weight="700" fill="#64748b">3. DASHBOARD OUTPUT (UJ-2, FR-11)</text>
+
+              <!-- Connectors: Categories -> Buckets -->
+              <path d="M 272 68 C 308 68, 308 92, 336 92" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#flowTeal)"/>
+              <path d="M 272 122 C 308 122, 308 106, 336 106" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#flowTeal)"/>
+              <path d="M 272 176 C 308 176, 308 122, 336 122" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#flowTeal)"/>
+              <path d="M 272 232 C 308 232, 308 214, 336 214" fill="none" stroke="#4338ca" stroke-width="2" marker-end="url(#flowIndigo)"/>
+
+              <!-- Connectors: Buckets -> Total Net Worth -->
+              <path d="M 556 108 C 584 108, 584 128, 608 128" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#flowTeal)"/>
+              <path d="M 556 214 C 584 214, 584 176, 608 176" fill="none" stroke="#4338ca" stroke-width="2.2" marker-end="url(#flowIndigo)"/>
+
+              <!-- Starter Category Cards -->
+              <g>
+                <rect x="24" y="46" width="248" height="44" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+                <text x="38" y="73" font-size="13.5" font-weight="700" fill="#0f172a">Fixed Deposit</text>
+                <rect x="196" y="57" width="64" height="22" rx="11" fill="#f0fdfa" stroke="#99f6e4"/>
+                <text x="228" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Liquid</text>
+              </g>
+              <g>
+                <rect x="24" y="100" width="248" height="44" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+                <text x="38" y="127" font-size="13.5" font-weight="700" fill="#0f172a">Stock</text>
+                <rect x="196" y="111" width="64" height="22" rx="11" fill="#f0fdfa" stroke="#99f6e4"/>
+                <text x="228" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Liquid</text>
+              </g>
+              <g>
+                <rect x="24" y="154" width="248" height="44" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+                <text x="38" y="181" font-size="13.5" font-weight="700" fill="#0f172a">Mutual Fund</text>
+                <rect x="196" y="165" width="64" height="22" rx="11" fill="#f0fdfa" stroke="#99f6e4"/>
+                <text x="228" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Liquid</text>
+              </g>
+              <g>
+                <rect x="24" y="210" width="248" height="44" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+                <text x="38" y="237" font-size="13.5" font-weight="700" fill="#0f172a">PPF</text>
+                <rect x="196" y="221" width="64" height="22" rx="11" fill="#eef2ff" stroke="#c7d2fe"/>
+                <text x="228" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="#4338ca">Locked</text>
+              </g>
+
+              <!-- Liquid & Locked Buckets -->
+              <g>
+                <rect x="342" y="56" width="214" height="102" rx="11" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+                <text x="358" y="82" font-size="14" font-weight="700" fill="#0f766e">Liquid Holdings</text>
+                <text x="358" y="103" font-size="11.5" fill="#334155">Latest active entries summed</text>
+                <text x="358" y="121" font-size="11.5" fill="#334155">per carry-forward rule (INV-3)</text>
+                <text x="358" y="143" font-size="11" font-weight="600" fill="#115e59">Plus custom Liquid categories</text>
+              </g>
+              <g>
+                <rect x="342" y="172" width="214" height="84" rx="11" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8"/>
+                <text x="358" y="198" font-size="14" font-weight="700" fill="#4338ca">Locked Holdings</text>
+                <text x="358" y="219" font-size="11.5" fill="#334155">Latest active entries summed</text>
+                <text x="358" y="237" font-size="11" font-weight="600" fill="#4338ca">Plus custom Locked categories</text>
+              </g>
+
+              <!-- Home Dashboard Output Card -->
+              <g>
+                <rect x="614" y="64" width="222" height="182" rx="12" fill="#0f172a"/>
+                <text x="632" y="92" font-size="11" font-weight="700" fill="#99f6e4">TOTAL NET WORTH (INR)</text>
+                <text x="632" y="122" font-size="22" font-weight="700" fill="#ffffff">&#8377;12,50,000</text>
+                <text x="632" y="142" font-size="11" fill="#cbd5e1">Lakh/crore grouping (e.g. FR-11)</text>
+
+                <!-- Split bar -->
+                <rect x="632" y="160" width="186" height="12" rx="6" fill="#4338ca"/>
+                <rect x="632" y="160" width="132" height="12" rx="6" fill="#14b8a6"/>
+
+                <circle cx="638" cy="190" r="4" fill="#14b8a6"/>
+                <text x="648" y="194" font-size="11.5" fill="#e2e8f0">Liquid total</text>
+                <circle cx="732" cy="190" r="4" fill="#818cf8"/>
+                <text x="742" y="194" font-size="11.5" fill="#e2e8f0">Locked total</text>
+
+                <line x1="632" y1="208" x2="818" y2="208" stroke="#334155" stroke-width="1"/>
+                <text x="632" y="228" font-size="11" fill="#94a3b8">On-device only &middot; Excludes archived</text>
+              </g>
+            </svg>
+          </div>
+          <p class="diagram-caption">
+            Each category declares <code>Liquid</code> or <code>Locked</code> at creation (<a href="#FR-2">FR-2</a>); active categories feed the Dashboard split and Total Net Worth in <code>INR (₹)</code> (<a href="#FR-1">FR-1</a>, <a href="#FR-3">FR-3</a>, <a href="#FR-11">FR-11</a>).
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. Requirements -->
+      <section class="card" id="requirements">
+        <div class="section-header">
+          <h2>Requirements</h2>
+          <span class="section-sub">Numbered functional requirements (<code>FR-1</code>–<code>FR-13</code>)</span>
+        </div>
+
+        <h3 class="subhead">Category Management</h3>
+        <div class="item-stack">
+          <div class="item-card anchor-item" id="FR-1">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">FR-1</span>
+                <span>Pre-seeded starter portfolio</span>
+              </div>
+              <div class="item-refs"><a class="ref-link" href="#S1">S1</a></div>
+            </div>
+            <p class="item-body">
+              On first launch when no categories exist, FinTrack pre-seeds editable starter asset categories (<code>Fixed Deposit</code> [Liquid], <code>Stock</code> [Liquid], <code>Mutual Fund</code> [Liquid], <code>PPF</code> [Locked]) so the user can begin checking in immediately or customize them.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="FR-2">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">FR-2</span>
+                <span>Dynamic category configuration</span>
+              </div>
+              <div class="item-refs"><a class="ref-link" href="#S1">S1</a></div>
+            </div>
+            <p class="item-body">
+              User can create and edit custom asset categories persisted locally with required <code>name</code>, required <code>liquidity</code> (<code>Liquid</code> or <code>Locked</code> captured at creation), and optional visual metadata (<code>icon</code>, <code>color</code>).
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="FR-12">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">FR-12</span>
+                <span>Non-destructive category archival</span>
+              </div>
+              <div class="item-refs"><a class="ref-link" href="#S1">S1</a></div>
+            </div>
+            <p class="item-body">
+              User can archive any active category; archived categories immediately disappear from active Dashboard cards and current Total Worth while preserving all historical valuation entries intact.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="FR-13">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">FR-13</span>
+                <span>View and unarchive categories</span>
+              </div>
+              <div class="item-refs"><a class="ref-link" href="#S1">S1</a></div>
+            </div>
+            <p class="item-body">
+              User can inspect archived categories inside Category Management and unarchive any category to restore it to the active Dashboard with its full preserved valuation history.
+            </p>
+          </div>
+        </div>
+
+        <h3 class="subhead">Dashboard &amp; Valuation Check-In</h3>
+        <div class="item-stack">
+          <div class="item-card anchor-item" id="FR-3">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">FR-3</span>
+                <span>Total Worth &amp; Liquidity Dashboard</span>
+              </div>
+              <div class="item-refs"><a class="ref-link" href="#S2">S2</a></div>
+            </div>
+            <p class="item-body">
+              Opening FinTrack displays current Total Net Worth in <code>INR (₹)</code>, <code>Liquid</code> vs. <code>Locked</code> breakdown, and active category cards showing each category's latest valuation and staleness indicator (e.g., <code>21d ago</code> or <code>No entries yet</code>).
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="FR-4">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">FR-4</span>
+                <span>Carry-forward portfolio aggregation</span>
+              </div>
+              <div class="item-refs"><a class="ref-link" href="#S2">S2</a></div>
+            </div>
+            <p class="item-body">
+              FinTrack computes portfolio Total Worth and <code>Liquid</code>/<code>Locked</code> totals for any date <em>t</em> by summing each category's latest valuation entry where <code>entry_date &lt;= t</code> (tie-broken by latest creation timestamp), excluding categories archived on or before <em>t</em> while retaining their pre-archive historical values.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="FR-5">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">FR-5</span>
+                <span>Inline <code>+</code> absolute valuation check-in</span>
+              </div>
+              <div class="item-refs"><a class="ref-link" href="#S3">S3</a></div>
+            </div>
+            <p class="item-body">
+              Tapping <code>+</code> on an active category card opens a check-in sheet showing the previous valuation for context, accepting a new total value (evaluating inline <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> arithmetic safely up to 2 decimal places), and recording a new timestamped entry without mutating older entries.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="FR-6">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">FR-6</span>
+                <span>Editable date with historical backfill</span>
+              </div>
+              <div class="item-refs"><a class="ref-link" href="#S3">S3</a></div>
+            </div>
+            <p class="item-body">
+              The check-in sheet defaults <code>entry_date</code> to today, allows selecting any past date to insert historical records, blocks future dates, and keeps multiple check-ins on the same date distinct via creation timestamps.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="FR-7">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">FR-7</span>
+                <span>Live delta &amp; percentage preview</span>
+              </div>
+              <div class="item-refs"><a class="ref-link" href="#S3">S3</a></div>
+            </div>
+            <p class="item-body">
+              As the user enters a valid valuation in the check-in sheet, FinTrack displays a real-time absolute and percentage delta relative to the chronologically preceding valuation for that category (e.g., <code>+₹12,500 · +4.2%</code>).
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="FR-8">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">FR-8</span>
+                <span>Haptic save &amp; animated refresh</span>
+              </div>
+              <div class="item-refs"><a class="ref-link" href="#S3">S3</a></div>
+            </div>
+            <p class="item-body">
+              Saving a check-in triggers tactile haptic feedback and immediately updates and animates the Dashboard Total Net Worth, category card value, and trend graph without requiring a manual reload.
+            </p>
+          </div>
+        </div>
+
+        <h3 class="subhead">Trend Graphs &amp; Audit Log</h3>
+        <div class="item-stack">
+          <div class="item-card anchor-item" id="FR-9">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge locked">FR-9</span>
+                <span>Timestamped entry correction &amp; deletion</span>
+              </div>
+              <div class="item-refs"><a class="ref-link" href="#S4">S4</a></div>
+            </div>
+            <p class="item-body">
+              In Category Detail, user can inspect all logged entries in reverse chronological order and edit (<code>amount</code>, <code>entry_date</code>) or delete any erroneous entry with immediate recalculation of totals and trend graphs.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="FR-10">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge locked">FR-10</span>
+                <span>Actual valuation trend graphs</span>
+              </div>
+              <div class="item-refs"><a class="ref-link" href="#S4">S4</a></div>
+            </div>
+            <p class="item-body">
+              FinTrack renders actual-only valuation trend graphs with <code>1M</code>, <code>3M</code>, <code>6M</code>, <code>1Y</code>, and <code>All</code> time-range selectors on both the Home Dashboard (Total Worth) and Category Detail screens; touching or scrubbing along the curve displays the exact date and <code>INR (₹)</code> valuation at that point.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="FR-11">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge">FR-11</span>
+                <span>Offline local persistence &amp; INR formatting</span>
+              </div>
+              <div class="item-refs">
+                <a class="ref-link" href="#S1">S1</a>
+                <a class="ref-link" href="#S2">S2</a>
+              </div>
+            </div>
+            <p class="item-body">
+              FinTrack persists all data strictly on-device with zero network calls and formats all monetary amounts in <code>INR (₹)</code> with up to 2 decimal places using Indian lakh/crore grouping (e.g., <code>₹12,50,000</code> or <code>₹12,50,000.50</code>).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Rules, edge cases and failure modes -->
+      <section class="card" id="rules-edge-cases-and-failure-modes">
+        <div class="section-header">
+          <h2>Rules, edge cases and failure modes</h2>
+          <span class="section-sub">Validation, archival, and time-series edge rules</span>
+        </div>
+
+        <!-- Inline SVG 3: Carry-Forward Time-Series & Archive Cutoff -->
+        <div class="diagram-panel" style="margin-top: 0; margin-bottom: 18px;">
+          <div class="diagram-header">
+            <h3 class="diagram-title">Carry-Forward Time-Series, Tie-Breaking &amp; Archive Cutoff (<a href="#INV-3">INV-3</a>, <a href="#INV-4">INV-4</a>, <a href="#FR-4">FR-4</a>)</h3>
+            <div class="filter-bar" id="cfFocusBar" role="group" aria-label="Highlight time-series rule">
+              <button type="button" class="filter-btn active" data-cf="all">All Rules</button>
+              <button type="button" class="filter-btn" data-cf="carry">Carry-Forward</button>
+              <button type="button" class="filter-btn" data-cf="tie">Same-Day Tie-Break</button>
+              <button type="button" class="filter-btn" data-cf="archive">Archive Cutoff</button>
+            </div>
+          </div>
+          <div class="svg-wrap">
+            <svg id="carryForwardSvg" data-focus="all" viewBox="0 0 860 330" role="img" aria-label="Carry-forward portfolio time-series showing staggered category check-ins, same-date tie-break, and archive cutoff">
+              <rect x="0" y="0" width="860" height="330" fill="#ffffff"/>
+
+              <!-- Base Grid & Timeline -->
+              <g class="cf-layer" data-group="base">
+                <line x1="170" y1="32" x2="170" y2="288" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                <line x1="360" y1="32" x2="360" y2="288" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                <line x1="560" y1="32" x2="560" y2="288" stroke="#fecaca" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <line x1="750" y1="32" x2="750" y2="288" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+
+                <!-- Timeline Axis -->
+                <line x1="130" y1="288" x2="824" y2="288" stroke="#94a3b8" stroke-width="1.5"/>
+                <text x="170" y="308" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">Date t&#8321;</text>
+                <text x="360" y="308" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">Date t&#8322; (2 check-ins)</text>
+                <text x="560" y="308" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">t&#8323; (PPF archived_at)</text>
+                <text x="750" y="308" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">t&#8324; (Today)</text>
+
+                <!-- Track Labels -->
+                <text x="20" y="76" font-size="12" font-weight="700" fill="#0f172a">Portfolio Total</text>
+                <text x="20" y="92" font-size="10.5" fill="#64748b">entry_date &lt;= t</text>
+
+                <text x="20" y="168" font-size="12" font-weight="700" fill="#0f766e">Fixed Deposit</text>
+                <text x="20" y="184" font-size="10.5" fill="#64748b">[Liquid] Active</text>
+
+                <text x="20" y="242" font-size="12" font-weight="700" fill="#4338ca">PPF</text>
+                <text x="20" y="258" font-size="10.5" fill="#64748b">[Locked] Archived at t&#8323;</text>
+              </g>
+
+              <!-- Portfolio Total Curve -->
+              <g class="cf-layer" data-group="carry">
+                <!-- t1 -> t2 (e1) -->
+                <path d="M 170 96 L 360 96 L 360 54 L 560 54" fill="none" stroke="#0f172a" stroke-width="2.6"/>
+                <circle cx="170" cy="96" r="5" fill="#0f172a"/>
+                <circle cx="360" cy="54" r="5" fill="#0f172a"/>
+                <rect x="195" y="70" width="138" height="20" rx="10" fill="#f1f5f9" stroke="#cbd5e1"/>
+                <text x="264" y="84" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Total = e&#8321; (PPF = &#8377;0)</text>
+
+                <rect x="385" y="28" width="150" height="20" rx="10" fill="#f0fdfa" stroke="#99f6e4"/>
+                <text x="460" y="42" text-anchor="middle" font-size="10.5" font-weight="600" fill="#115e59">Total = e&#8322;b + p&#8321; (carried)</text>
+              </g>
+
+              <!-- Portfolio drop at archive cutoff t3 -> t4 -->
+              <g class="cf-layer" data-group="archive">
+                <path d="M 560 54 L 560 88 L 780 88" fill="none" stroke="#0f172a" stroke-width="2.6"/>
+                <circle cx="560" cy="88" r="5" fill="#b91c1c"/>
+                <circle cx="750" cy="88" r="5" fill="#0f172a"/>
+                <rect x="580" y="60" width="184" height="22" rx="11" fill="#fef2f2" stroke="#fecaca"/>
+                <text x="672" y="75" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b91c1c">Total = e&#8322;b only (PPF excluded)</text>
+              </g>
+
+              <!-- Fixed Deposit Track (Liquid) -->
+              <g class="cf-layer" data-group="carry">
+                <path d="M 170 172 L 360 172 L 360 156 L 780 156" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+                <circle cx="170" cy="172" r="5" fill="#0f766e"/>
+                <rect x="136" y="182" width="68" height="20" rx="6" fill="#f0fdfa" stroke="#99f6e4"/>
+                <text x="170" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">Entry e&#8321;</text>
+
+                <rect x="598" y="132" width="134" height="19" rx="9" fill="#f0fdfa" stroke="#99f6e4"/>
+                <text x="665" y="145" text-anchor="middle" font-size="10" font-weight="600" fill="#115e59">Carries forward e&#8322;b</text>
+              </g>
+
+              <!-- Same-day Tie-break at t2 -->
+              <g class="cf-layer" data-group="tie">
+                <circle cx="360" cy="172" r="5" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+                <circle cx="360" cy="156" r="5.5" fill="#0f766e"/>
+                <rect x="284" y="122" width="152" height="22" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+                <text x="360" y="137" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">e&#8322;a &rarr; e&#8322;b (latest created_at wins)</text>
+              </g>
+
+              <!-- PPF Track (Locked + Archive Cutoff) -->
+              <g class="cf-layer" data-group="carry">
+                <circle cx="170" cy="248" r="4.5" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+                <text x="170" y="266" text-anchor="middle" font-size="10" fill="#64748b">No entries yet (&#8377;0)</text>
+                <path d="M 360 236 L 560 236" fill="none" stroke="#4338ca" stroke-width="2.4"/>
+                <circle cx="360" cy="236" r="5" fill="#4338ca"/>
+                <rect x="328" y="246" width="64" height="20" rx="6" fill="#eef2ff" stroke="#c7d2fe"/>
+                <text x="360" y="260" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4338ca">Entry p&#8321;</text>
+              </g>
+
+              <g class="cf-layer" data-group="archive">
+                <path d="M 560 236 L 780 236" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5 4"/>
+                <circle cx="560" cy="236" r="5.5" fill="#b91c1c"/>
+                <rect x="576" y="210" width="218" height="22" rx="6" fill="#fef2f2" stroke="#fecaca"/>
+                <text x="685" y="225" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b91c1c">History kept; drops out from t&#8323; onward</text>
+              </g>
+            </svg>
+          </div>
+          <p class="diagram-caption">
+            Illustrative timeline of <code>INV-3</code>, <code>INV-4</code>, and <code>FR-4</code>: symbolic entries (<code>e₁</code>, <code>e₂a</code>, <code>e₂b</code>, <code>p₁</code>) demonstrate carry-forward continuity, same-day <code>created_at</code> tie-breaking, and non-destructive archive cutoffs.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 28%;">Case</th>
+                <th>Product Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Same-date multiple check-ins</strong></td>
+                <td>Both entries are persisted with distinct creation timestamps; the most recently created entry on that <code>entry_date</code> serves as the effective valuation at that date.</td>
+              </tr>
+              <tr>
+                <td><strong>Backdated historical entry inserted</strong></td>
+                <td>Entry is ordered chronologically by <code>entry_date</code> (tie-broken by creation timestamp); Total Worth and category curves recompute carry-forward points from that date onward.</td>
+              </tr>
+              <tr>
+                <td><strong>Archived &amp; unarchived category</strong></td>
+                <td>Archiving drops the category from active Dashboard cards and current Total Worth from its archive date onward while preserving pre-archive historical values in past portfolio graphs. Unarchiving clears the archive state and restores the category to the active Dashboard with its full history.</td>
+              </tr>
+              <tr>
+                <td><strong>Category with zero entries</strong></td>
+                <td>Displays <code>₹0</code> with a <code>"No entries yet"</code> pill on Dashboard; live delta preview omits percentage delta when no prior valuation exists.</td>
+              </tr>
+              <tr>
+                <td><strong>Zero or invalid valuation input</strong></td>
+                <td><code>₹0</code> is permitted (e.g., emptied or zeroed account) and evaluated values round to 2 decimal places (paise); empty, malformed math expressions, division by zero, or negative values (<code>&lt; 0</code>) disable Save with inline validation guidance.</td>
+              </tr>
+              <tr>
+                <td><strong>Future <code>entry_date</code> selected</strong></td>
+                <td>Disallowed in the date picker since Phase 1 tracks actual captured valuations only.</td>
+              </tr>
+              <tr>
+                <td><strong>Erroneous entry edited or deleted</strong></td>
+                <td>Updating an entry's valuation/date or deleting it (with confirmation) immediately updates current category value, staleness pill, and carry-forward graph series.</td>
+              </tr>
+              <tr>
+                <td><strong>Duplicate category name</strong></td>
+                <td>Block duplicate active category names (case-insensitive) with a clear inline warning to avoid Dashboard ambiguity.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. Instrumentation -->
+      <section class="card" id="instrumentation">
+        <div class="section-header">
+          <h2>Instrumentation</h2>
+          <span class="section-sub">Local measures and release verification signals (<code>INST-1</code>–<code>INST-3</code>)</span>
+        </div>
+        <p style="margin: 0 0 14px; color: var(--text-secondary); font-size: 0.94rem;">
+          Because FinTrack maintains strict zero-server privacy (<a href="#INV-1">INV-1</a>), verification uses local benchmarks and structured release checks rather than cloud telemetry:
+        </p>
+        <div class="item-stack">
+          <div class="item-card anchor-item" id="INST-1">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge warn">INST-1</span>
+                <span>Check-in latency benchmark</span>
+              </div>
+              <div class="item-refs">
+                <a class="ref-link" href="#KR-1">KR-1</a>
+                <a class="ref-link" href="#S3">S3</a>
+              </div>
+            </div>
+            <p class="item-body">
+              Local timed walkthrough test measuring cold/warm launch to saved check-in across target devices; verified by the builder before release (<code>Good &lt; 8s</code>, <code>Excellent &lt; 5s</code>).
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="INST-2">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge warn">INST-2</span>
+                <span>Dogfooding habit &amp; parity check</span>
+              </div>
+              <div class="item-refs">
+                <a class="ref-link" href="#KR-2">KR-2</a>
+                <a class="ref-link" href="#S4">S4</a>
+              </div>
+            </div>
+            <p class="item-body">
+              Personal 4-week check-in log audit confirming consistent weekly/bi-weekly updates across all active categories with zero external spreadsheet fallback.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="INST-3">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge warn">INST-3</span>
+                <span>Store &amp; offline regression suite</span>
+              </div>
+              <div class="item-refs">
+                <a class="ref-link" href="#KR-2">KR-2</a>
+                <a class="ref-link" href="#S4">S4</a>
+              </div>
+            </div>
+            <p class="item-body">
+              Automated tests covering carry-forward math, backdating, same-day tie-breaking, archive/unarchive cutoffs, and <code>₹</code> lakh/crore formatting, plus airplane-mode smoke testing on iOS &amp; Android release builds before store submission.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Product specifics -->
+      <section class="card" id="product-specifics">
+        <div class="section-header">
+          <h2>Product specifics</h2>
+          <span class="section-sub">Consumer Flutter mobile, privacy posture, and open-source hygiene</span>
+        </div>
+
+        <h3 class="subhead">Consumer Mobile Product (Flutter)</h3>
+        <div class="grid-2">
+          <div class="info-box">
+            <h4>Platforms</h4>
+            <p>iOS (App Store) and Android (Google Play Store) built from a single Flutter codebase.</p>
+          </div>
+          <div class="info-box">
+            <h4>Tone &amp; Interaction</h4>
+            <p>Calm, high-trust personal wealth ledger — zero guilt-inducing expense alerts, tactile haptics on save, clean typography aligned for tabular <code>INR (₹)</code> numbers.</p>
+          </div>
+          <div class="info-box">
+            <h4>Information Architecture</h4>
+            <p>Four focused surfaces: <strong>Home Dashboard</strong> &rarr; <strong>Inline <code>+</code> Check-in Sheet</strong> &rarr; <strong>Category Detail (Graph + Audit Log)</strong> &rarr; <strong>Category Management (Active &amp; Archived)</strong>.</p>
+          </div>
+          <div class="info-box">
+            <h4>Monetization &amp; Privacy</h4>
+            <p>100% free, ad-free, tracker-free, account-free local storage; open-source showcase repository with clean documentation and permissive licensing.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Chunky story slice map -->
+      <section class="card" id="chunky-story-slice-map">
+        <div class="section-header">
+          <h2>Chunky story slice map</h2>
+          <span class="section-sub">Journey-shaped stories (<code>S1</code>–<code>S4</code>) and 100% coverage matrix</span>
+        </div>
+
+        <div class="item-stack">
+          <div class="item-card anchor-item" id="S1">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge locked">S1</span>
+                <span>Starter Portfolio &amp; Dynamic Category Management</span>
+              </div>
+              <div class="item-refs">
+                <a class="ref-link" href="#UJ-1">UJ-1</a>
+                <a class="ref-link" href="#UJ-5">UJ-5</a>
+                <button type="button" class="filter-btn jump-filter" data-story="S1" style="padding: 2px 9px; font-size: 0.74rem;">Filter matrix</button>
+              </div>
+            </div>
+            <p class="item-body">
+              Pre-seed editable <code>INR (₹)</code> starter categories on first launch and support local dynamic creation, editing (<code>name</code>, <code>Liquid</code>/<code>Locked</code>, optional <code>icon</code>/<code>color</code>), non-destructive archival, and unarchival.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="S2">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge locked">S2</span>
+                <span>Home Dashboard &amp; Carry-Forward Net Worth</span>
+              </div>
+              <div class="item-refs">
+                <a class="ref-link" href="#UJ-2">UJ-2</a>
+                <button type="button" class="filter-btn jump-filter" data-story="S2" style="padding: 2px 9px; font-size: 0.74rem;">Filter matrix</button>
+              </div>
+            </div>
+            <p class="item-body">
+              Render Total Net Worth in Indian lakh/crore <code>INR (₹)</code> format, <code>Liquid</code> vs. <code>Locked</code> wealth split, active category cards with staleness indicators, and accurate carry-forward valuation math across staggered and archived history.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="S3">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge locked">S3</span>
+                <span>Inline <code>+</code> Check-In with Live Delta &amp; Backdating</span>
+              </div>
+              <div class="item-refs">
+                <a class="ref-link" href="#UJ-3">UJ-3</a>
+                <button type="button" class="filter-btn jump-filter" data-story="S3" style="padding: 2px 9px; font-size: 0.74rem;">Filter matrix</button>
+              </div>
+            </div>
+            <p class="item-body">
+              Implement the inline <code>+</code> check-in sheet with previous-value context, inline arithmetic evaluation, real-time delta &amp; <code>%</code> preview, editable <code>entry_date</code> (today default, backdating allowed, future blocked, same-day timestamps kept), haptic save, and animated dashboard refresh.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="S4">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge locked">S4</span>
+                <span>Actual Valuation Trend Graphs &amp; Category Audit Log</span>
+              </div>
+              <div class="item-refs">
+                <a class="ref-link" href="#UJ-2">UJ-2</a>
+                <a class="ref-link" href="#UJ-4">UJ-4</a>
+                <button type="button" class="filter-btn jump-filter" data-story="S4" style="padding: 2px 9px; font-size: 0.74rem;">Filter matrix</button>
+              </div>
+            </div>
+            <p class="item-body">
+              Deliver interactive actual-only valuation trend graphs (<code>1M</code>, <code>3M</code>, <code>6M</code>, <code>1Y</code>, <code>All</code>) on Dashboard and Category Detail, full timestamped entry edit/delete correction, and release-readiness verification (<a href="#INST-1">INST-1</a>–<a href="#INST-3">INST-3</a>).
+            </p>
+          </div>
+        </div>
+
+        <h3 class="subhead" id="coverage-matrix">100% FR &amp; Instrumentation Coverage Matrix</h3>
+        <div class="matrix-controls">
+          <div class="filter-bar" id="matrixFilterBar" role="group" aria-label="Filter coverage matrix by story slice">
+            <button type="button" class="filter-btn active" data-story="ALL">All (16)</button>
+            <button type="button" class="filter-btn" data-story="S1">S1</button>
+            <button type="button" class="filter-btn" data-story="S2">S2</button>
+            <button type="button" class="filter-btn" data-story="S3">S3</button>
+            <button type="button" class="filter-btn" data-story="S4">S4</button>
+          </div>
+          <span class="matrix-count tabular" id="matrixCount">Showing 16 of 16 items</span>
+        </div>
+
+        <div class="table-wrap">
+          <table id="coverageTable">
+            <thead>
+              <tr>
+                <th style="width: 18%;">Requirement / Measure</th>
+                <th>Description</th>
+                <th style="width: 18%;">Owning Story</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-stories="S1">
+                <td><a class="ref-link" href="#FR-1">FR-1</a></td>
+                <td>Pre-seeded starter portfolio</td>
+                <td><a class="story-pill" href="#S1">S1</a></td>
+              </tr>
+              <tr data-stories="S1">
+                <td><a class="ref-link" href="#FR-2">FR-2</a></td>
+                <td>Dynamic category configuration</td>
+                <td><a class="story-pill" href="#S1">S1</a></td>
+              </tr>
+              <tr data-stories="S2">
+                <td><a class="ref-link" href="#FR-3">FR-3</a></td>
+                <td>Total Worth &amp; Liquidity Dashboard</td>
+                <td><a class="story-pill" href="#S2">S2</a></td>
+              </tr>
+              <tr data-stories="S2">
+                <td><a class="ref-link" href="#FR-4">FR-4</a></td>
+                <td>Carry-forward portfolio aggregation</td>
+                <td><a class="story-pill" href="#S2">S2</a></td>
+              </tr>
+              <tr data-stories="S3">
+                <td><a class="ref-link" href="#FR-5">FR-5</a></td>
+                <td>Inline <code>+</code> absolute valuation check-in</td>
+                <td><a class="story-pill" href="#S3">S3</a></td>
+              </tr>
+              <tr data-stories="S3">
+                <td><a class="ref-link" href="#FR-6">FR-6</a></td>
+                <td>Editable date with historical backfill</td>
+                <td><a class="story-pill" href="#S3">S3</a></td>
+              </tr>
+              <tr data-stories="S3">
+                <td><a class="ref-link" href="#FR-7">FR-7</a></td>
+                <td>Live delta &amp; percentage preview</td>
+                <td><a class="story-pill" href="#S3">S3</a></td>
+              </tr>
+              <tr data-stories="S3">
+                <td><a class="ref-link" href="#FR-8">FR-8</a></td>
+                <td>Haptic save &amp; animated refresh</td>
+                <td><a class="story-pill" href="#S3">S3</a></td>
+              </tr>
+              <tr data-stories="S4">
+                <td><a class="ref-link" href="#FR-9">FR-9</a></td>
+                <td>Timestamped entry correction &amp; deletion</td>
+                <td><a class="story-pill" href="#S4">S4</a></td>
+              </tr>
+              <tr data-stories="S4">
+                <td><a class="ref-link" href="#FR-10">FR-10</a></td>
+                <td>Actual valuation trend graphs (<code>1M</code>/<code>3M</code>/<code>6M</code>/<code>1Y</code>/<code>All</code>)</td>
+                <td><a class="story-pill" href="#S4">S4</a></td>
+              </tr>
+              <tr data-stories="S1,S2">
+                <td><a class="ref-link" href="#FR-11">FR-11</a></td>
+                <td>Offline local persistence &amp; <code>INR (₹)</code> formatting</td>
+                <td><a class="story-pill" href="#S1">S1</a><a class="story-pill" href="#S2">S2</a></td>
+              </tr>
+              <tr data-stories="S1">
+                <td><a class="ref-link" href="#FR-12">FR-12</a></td>
+                <td>Non-destructive category archival</td>
+                <td><a class="story-pill" href="#S1">S1</a></td>
+              </tr>
+              <tr data-stories="S1">
+                <td><a class="ref-link" href="#FR-13">FR-13</a></td>
+                <td>View and unarchive categories</td>
+                <td><a class="story-pill" href="#S1">S1</a></td>
+              </tr>
+              <tr data-stories="S3">
+                <td><a class="ref-link" href="#INST-1">INST-1</a></td>
+                <td>Check-in latency benchmark</td>
+                <td><a class="story-pill" href="#S3">S3</a></td>
+              </tr>
+              <tr data-stories="S4">
+                <td><a class="ref-link" href="#INST-2">INST-2</a></td>
+                <td>Dogfooding habit &amp; parity check</td>
+                <td><a class="story-pill" href="#S4">S4</a></td>
+              </tr>
+              <tr data-stories="S4">
+                <td><a class="ref-link" href="#INST-3">INST-3</a></td>
+                <td>Store &amp; offline regression suite</td>
+                <td><a class="story-pill" href="#S4">S4</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. Open questions -->
+      <section class="card" id="open-questions">
+        <div class="section-header">
+          <h2>Open questions</h2>
+          <span class="section-sub">Deferred Phase 2+ items and launch questions</span>
+        </div>
+
+        <div class="item-stack">
+          <div class="item-card anchor-item" id="OQ-1">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge neutral">OQ-1</span>
+                <span>Deferred Phase 2+ Capabilities</span>
+              </div>
+              <div class="item-refs">
+                <span class="meta-chip">Owner: Product/User</span>
+                <span class="meta-chip">Revisit: Phase 2 kickoff</span>
+                <span class="meta-chip">Blocks: None in Phase 1</span>
+              </div>
+            </div>
+            <p class="item-body">
+              Financial Goals module (strictly separate from asset categories), Expected/Ideal &amp; Goal-vs-Actual graph overlays, and Export/Import device-transfer backup.
+            </p>
+          </div>
+
+          <div class="item-card anchor-item" id="OQ-2">
+            <div class="item-top">
+              <div class="item-heading">
+                <span class="id-badge neutral">OQ-2</span>
+                <span>Open-Source License &amp; Store Listing Metadata</span>
+              </div>
+              <div class="item-refs">
+                <span class="meta-chip">Owner: User</span>
+                <span class="meta-chip">Needed: Before public GitHub/store submission</span>
+                <span class="meta-chip">Blocks: Store release only, none of FR-1–FR-13</span>
+              </div>
+            </div>
+            <p class="item-body">
+              Select OSS license (e.g., MIT/Apache-2.0) and app icon/store privacy declaration text.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // Mobile drawer controls
+      const menuBtn = document.getElementById("menuToggle");
+      const sidebar = document.getElementById("sidebarNav");
+      const backdrop = document.getElementById("navBackdrop");
+
+      function closeDrawer() {
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+      }
+
+      function toggleDrawer() {
+        const isOpen = sidebar.classList.toggle("open");
+        backdrop.classList.toggle("open", isOpen);
+        menuBtn.setAttribute("aria-expanded", String(isOpen));
+      }
+
+      menuBtn.addEventListener("click", toggleDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+
+      sidebar.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+          if (window.innerWidth < 1024) {
+            closeDrawer();
+          }
+        });
+      });
+
+      // Active section tracking in sidebar TOC
+      const sections = Array.from(document.querySelectorAll("main > section.card"));
+      const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
+
+      function setActiveToc(id) {
+        tocLinks.forEach(function (link) {
+          const match = link.getAttribute("href") === "#" + id;
+          link.classList.toggle("active", match);
+        });
+      }
+
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                setActiveToc(entry.target.id);
+              }
+            });
+          },
+          { rootMargin: "-20% 0px -65% 0px", threshold: 0 }
+        );
+        sections.forEach(function (sec) {
+          observer.observe(sec);
+        });
+      }
+
+      // Flash highlight when clicking internal ID links
+      function flashTarget(hash) {
+        if (!hash || hash.length < 2) return;
+        const target = document.getElementById(hash.slice(1));
+        if (!target) return;
+        target.classList.remove("flash-highlight");
+        void target.offsetWidth;
+        target.classList.add("flash-highlight");
+        setTimeout(function () {
+          target.classList.remove("flash-highlight");
+        }, 1400);
+      }
+
+      window.addEventListener("hashchange", function () {
+        flashTarget(window.location.hash);
+      });
+
+      // Carry-forward SVG layer focus buttons
+      const cfSvg = document.getElementById("carryForwardSvg");
+      const cfButtons = Array.from(document.querySelectorAll("#cfFocusBar .filter-btn"));
+
+      cfButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const focus = btn.getAttribute("data-cf");
+          cfSvg.setAttribute("data-focus", focus);
+          cfButtons.forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+        });
+      });
+
+      // Coverage Matrix Story Slice Filter
+      const matrixButtons = Array.from(document.querySelectorAll("#matrixFilterBar .filter-btn"));
+      const matrixRows = Array.from(document.querySelectorAll("#coverageTable tbody tr"));
+      const matrixCount = document.getElementById("matrixCount");
+      const jumpButtons = Array.from(document.querySelectorAll(".jump-filter"));
+
+      function applyStoryFilter(story) {
+        let visible = 0;
+        matrixRows.forEach(function (row) {
+          const stories = (row.getAttribute("data-stories") || "").split(",");
+          const show = story === "ALL" || stories.indexOf(story) !== -1;
+          row.classList.toggle("hidden-row", !show);
+          if (show) visible++;
+        });
+
+        matrixButtons.forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-story") === story);
+        });
+
+        matrixCount.textContent =
+          story === "ALL"
+            ? "Showing 16 of 16 items"
+            : "Showing " + visible + " of 16 items for " + story;
+      }
+
+      matrixButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyStoryFilter(btn.getAttribute("data-story"));
+        });
+      });
+
+      jumpButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const story = btn.getAttribute("data-story");
+          applyStoryFilter(story);
+          const matrixHeading = document.getElementById("coverage-matrix");
+          if (matrixHeading) {
+            matrixHeading.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

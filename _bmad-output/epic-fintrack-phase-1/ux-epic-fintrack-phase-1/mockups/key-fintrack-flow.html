@@ -1,0 +1,2921 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FinTrack Phase 1 — Interactive 4-Screen Prototype</title>
+<style>
+/*
+ * ============================================================================
+ * FinTrack Phase 1 — Interactive Prototype Stylesheet
+ * ============================================================================
+ * GOVERNING SPECIFICATIONS:
+ * 1. DESIGN.md:
+ *    - Colors (Light): surface-base #F7F6F2, surface-raised #FFFFFF,
+ *      surface-subtle #EFECE6, ink-primary #141A18, ink-secondary #5B6460,
+ *      ink-muted #8B938F, border-hairline #E3DFD6, accent-primary #0F766E,
+ *      accent-primary-ink #FFFFFF, accent-liquid #0F766E, accent-locked #B45309,
+ *      accent-danger #B91C1C
+ *    - Colors (Dark): surface-base-dark #0F1413, surface-raised-dark #171E1C,
+ *      surface-subtle-dark #202926, ink-primary-dark #F2F4F2,
+ *      ink-secondary-dark #9FA9A4, ink-muted-dark #6B7671,
+ *      border-hairline-dark #28332F, accent-primary-dark #2DD4BF,
+ *      accent-primary-ink-dark #09211E, accent-liquid-dark #2DD4BF,
+ *      accent-locked-dark #F59E0B, accent-danger-dark #F87171
+ *    - Typography: Platform-native stack + tabular lining numerals (tnum)
+ *    - Shapes: rounded.sm 8px, rounded.md 14px, rounded.lg 20px, rounded.full 9999px
+ *    - Spacing: 4 / 8 / 12 / 16 / 24 / 32 px
+ *    - Components: hero-worth-card, category-card, quick-checkin-button (48px),
+ *      liquidity-pill-liquid, liquidity-pill-locked, primary-button
+ *
+ * 2. EXPERIENCE.md:
+ *    - Information Architecture: 4 surfaces (Home Dashboard, Inline + Check-In
+ *      Sheet, Category Detail, Category Manager) with 0 bottom-tab bloat
+ *    - Voice and Tone: Calm, non-judgmental copy; zero streaks/red ticker noise
+ *    - Component Patterns: Hero Worth Card + interactive scrub graph, Category
+ *      Card with isolated >=48dp + button, Check-In Sheet math keypad + live
+ *      delta preview + entry_date chip, Audit Log Row, Category Form & Archive
+ *    - State Patterns: Populated, First-launch seeded (₹0), Empty graph (<2 pts),
+ *      All archived, Zero valuation (₹0), Invalid math/div-by-zero/negative,
+ *      Backdated entry carry-forward, Same-date multiple check-ins
+ *    - Accessibility Floor: >=48x48px tap targets on +, keypad, range pills,
+ *      and icon actions; high-contrast ink; tabular-nums everywhere
+ * ============================================================================
+ */
+
+:root {
+  /* DESIGN.md — Light Mode Tokens (verbatim) */
+  --surface-base: #F7F6F2;
+  --surface-raised: #FFFFFF;
+  --surface-subtle: #EFECE6;
+  --ink-primary: #141A18;
+  --ink-secondary: #5B6460;
+  --ink-muted: #8B938F;
+  --border-hairline: #E3DFD6;
+  --accent-primary: #0F766E;
+  --accent-primary-ink: #FFFFFF;
+  --accent-liquid: #0F766E;
+  --accent-locked: #B45309;
+  --accent-danger: #B91C1C;
+
+  /* Derived soft tints for pills/scrims using exact tokens */
+  --liquid-bg: rgba(15, 118, 110, 0.10);
+  --locked-bg: rgba(180, 83, 9, 0.11);
+  --danger-bg: rgba(185, 28, 28, 0.09);
+  --scrim-bg: rgba(20, 26, 24, 0.44);
+  --sheet-shadow: 0 -12px 32px rgba(20, 26, 24, 0.14);
+  --shell-backdrop: #E7E4DC;
+  --shell-frame: #1D2422;
+
+  /* DESIGN.md — Shapes & Spacing */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+[data-theme="dark"] {
+  /* DESIGN.md — Dark Mode Tokens (verbatim) */
+  --surface-base: #0F1413;
+  --surface-raised: #171E1C;
+  --surface-subtle: #202926;
+  --ink-primary: #F2F4F2;
+  --ink-secondary: #9FA9A4;
+  --ink-muted: #6B7671;
+  --border-hairline: #28332F;
+  --accent-primary: #2DD4BF;
+  --accent-primary-ink: #09211E;
+  --accent-liquid: #2DD4BF;
+  --accent-locked: #F59E0B;
+  --accent-danger: #F87171;
+
+  --liquid-bg: rgba(45, 212, 191, 0.13);
+  --locked-bg: rgba(245, 158, 11, 0.14);
+  --danger-bg: rgba(248, 113, 113, 0.13);
+  --scrim-bg: rgba(6, 10, 9, 0.72);
+  --sheet-shadow: 0 -12px 36px rgba(0, 0, 0, 0.45);
+  --shell-backdrop: #090D0C;
+  --shell-frame: #27322E;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background: var(--shell-backdrop);
+  color: var(--ink-primary);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ============================================================================
+ * PROTOTYPE CONTROL TOOLBAR (Outside App Frame)
+ * ============================================================================ */
+.proto-workspace {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-3) var(--space-3) var(--space-6);
+  gap: var(--space-4);
+}
+
+.proto-toolbar {
+  width: 100%;
+  max-width: 1040px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.proto-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.proto-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  background: var(--liquid-bg);
+  color: var(--accent-primary);
+  white-space: nowrap;
+}
+
+.proto-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.proto-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  background: var(--surface-subtle);
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+}
+
+.control-group-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ctrl-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.ctrl-btn:hover {
+  color: var(--ink-primary);
+}
+
+.ctrl-btn.active {
+  background: var(--surface-raised);
+  color: var(--accent-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* ============================================================================
+ * DEVICE SHELL (390px Mobile Frame vs Responsive Wide)
+ * ============================================================================ */
+.stage-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.phone-shell {
+  position: relative;
+  box-sizing: content-box;
+  width: 390px;
+  max-width: calc(100% - 16px);
+  height: 820px;
+  background: var(--surface-base);
+  border-radius: 38px;
+  border: 8px solid var(--shell-frame);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.25s ease, border-radius 0.25s ease;
+}
+
+.phone-shell.wide-mode {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 960px;
+  height: auto;
+  min-height: 700px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.08);
+}
+
+.status-bar {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 8px 20px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  background: var(--surface-base);
+  user-select: none;
+}
+
+.wide-mode .status-bar {
+  display: none;
+}
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.app-viewport {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--surface-base);
+  padding-bottom: var(--space-6);
+  scroll-behavior: smooth;
+}
+
+.wide-mode .app-viewport {
+  overflow-y: visible;
+  padding-bottom: var(--space-5);
+}
+
+/* Subtle scrollbar inside phone shell */
+.app-viewport::-webkit-scrollbar {
+  width: 4px;
+}
+.app-viewport::-webkit-scrollbar-thumb {
+  background: var(--border-hairline);
+  border-radius: var(--radius-full);
+}
+
+/* ============================================================================
+ * APP HEADER & NAVIGATION
+ * ============================================================================ */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  gap: var(--space-2);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface-base);
+  border-bottom: 1px solid transparent;
+}
+
+.app-header.scrolled {
+  border-bottom-color: var(--border-hairline);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1;
+}
+
+.app-wordmark {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+.page-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.icon-btn-48 {
+  appearance: none;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-raised);
+  color: var(--ink-primary);
+  min-width: 48px;
+  height: 48px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+}
+
+.icon-btn-48:hover {
+  background: var(--surface-subtle);
+}
+
+.icon-btn-48:active {
+  transform: scale(0.96);
+}
+
+.icon-btn-48.primary-circle {
+  background: var(--surface-subtle);
+  color: var(--accent-primary);
+  border-color: var(--border-hairline);
+  padding: 0;
+  width: 48px;
+}
+
+.icon-btn-48.primary-circle:hover {
+  border-color: var(--accent-primary);
+}
+
+/* ============================================================================
+ * SCREEN LAYOUTS
+ * ============================================================================ */
+.screen {
+  display: none;
+  padding: 0 var(--space-4);
+}
+
+.screen.active {
+  display: block;
+}
+
+.wide-mode .dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* ============================================================================
+ * HERO WORTH CARD (DESIGN.md: components.hero-worth-card)
+ * ============================================================================ */
+.hero-worth-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.wide-mode .hero-worth-card {
+  margin-bottom: 0;
+}
+
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.hero-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.hero-asof {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.hero-amount {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  line-height: 1.15;
+  margin: 0 0 var(--space-4);
+  word-break: break-word;
+  transition: opacity 0.2s ease;
+}
+
+.hero-amount.pulse {
+  animation: worthPulse 0.45s ease;
+}
+
+@keyframes worthPulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.025); color: var(--accent-primary); }
+  100% { transform: scale(1); }
+}
+
+/* Liquid vs. Locked Proportional Split Bar */
+.split-wrap {
+  margin-bottom: var(--space-4);
+}
+
+.split-bar {
+  height: 8px;
+  width: 100%;
+  background: var(--surface-subtle);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+  margin-bottom: var(--space-2);
+}
+
+.split-seg-liquid {
+  background: var(--accent-liquid);
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.35s ease;
+}
+
+.split-seg-locked {
+  background: var(--accent-locked);
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.35s ease;
+}
+
+.split-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.legend-dot.liquid { background: var(--accent-liquid); }
+.legend-dot.locked { background: var(--accent-locked); }
+
+/* ============================================================================
+ * SVG TREND GRAPH + RANGE PILLS
+ * ============================================================================ */
+.chart-section {
+  border-top: 1px solid var(--border-hairline);
+  padding-top: var(--space-4);
+}
+
+.chart-tooltip-bar {
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+  font-size: 12px;
+  color: var(--ink-secondary);
+  gap: var(--space-2);
+}
+
+.chart-tooltip-val {
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 148px;
+  touch-action: none;
+  user-select: none;
+}
+
+.chart-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.chart-empty {
+  height: 148px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background: var(--surface-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.chart-empty-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--accent-primary);
+}
+
+.chart-empty-text {
+  font-size: 13px;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.range-pills {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+
+.range-pill {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 48px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.range-pill:hover {
+  background: var(--surface-subtle);
+}
+
+.range-pill.active {
+  background: var(--surface-subtle);
+  border-color: var(--border-hairline);
+  color: var(--accent-primary);
+}
+
+/* ============================================================================
+ * CATEGORY CARDS (DESIGN.md: components.category-card)
+ * ============================================================================ */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+  gap: var(--space-2);
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+.section-count {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.seed-hint-banner {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.category-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.category-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.category-card-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.category-card:hover {
+  border-color: var(--ink-muted);
+}
+
+.cat-left {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  flex: 1;
+}
+
+.cat-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.cat-meta-col {
+  min-width: 0;
+  flex: 1;
+}
+
+.cat-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin: 0 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cat-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.liq-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.liq-pill.liquid {
+  background: var(--liquid-bg);
+  color: var(--accent-liquid);
+}
+
+.liq-pill.locked {
+  background: var(--locked-bg);
+  color: var(--accent-locked);
+}
+
+.staleness-chip {
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.cat-amount-col {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.cat-amount {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.quick-checkin-btn {
+  appearance: none;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-subtle);
+  color: var(--accent-primary);
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.quick-checkin-btn:hover {
+  border-color: var(--accent-primary);
+}
+
+.quick-checkin-btn:active {
+  transform: scale(0.94);
+}
+
+/* All Archived Card */
+.archived-empty-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.archived-empty-card h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-primary);
+}
+
+.archived-empty-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+/* ============================================================================
+ * PRIMARY / SECONDARY BUTTONS
+ * ============================================================================ */
+.btn-primary {
+  appearance: none;
+  border: none;
+  background: var(--accent-primary);
+  color: var(--accent-primary-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  appearance: none;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-subtle);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.btn-danger-ghost {
+  appearance: none;
+  border: 1px solid var(--accent-danger);
+  background: var(--danger-bg);
+  color: var(--accent-danger);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+/* ============================================================================
+ * SCREEN 3: CATEGORY DETAIL & AUDIT LOG
+ * ============================================================================ */
+.detail-summary-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.detail-amount {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  margin: var(--space-1) 0 var(--space-3);
+}
+
+.audit-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.audit-row {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.audit-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.audit-date-col {
+  min-width: 0;
+}
+
+.audit-date {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.audit-sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.audit-val-col {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.audit-val {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.audit-delta {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.audit-delta.pos {
+  color: var(--accent-liquid);
+}
+
+.audit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  border-top: 1px solid var(--border-hairline);
+  padding-top: var(--space-2);
+}
+
+.row-action-btn {
+  appearance: none;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-subtle);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.row-action-btn.danger {
+  color: var(--accent-danger);
+  border-color: transparent;
+  background: var(--danger-bg);
+}
+
+.confirm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  background: var(--danger-bg);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+}
+
+.confirm-bar span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-danger);
+}
+
+/* ============================================================================
+ * SCREEN 4: CATEGORY MANAGER
+ * ============================================================================ */
+.manager-form-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-bottom: 6px;
+}
+
+.text-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-base);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.text-input:focus {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -1px;
+}
+
+.segmented-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--surface-subtle);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+}
+
+.seg-opt {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 48px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.seg-opt.active.liquid {
+  background: var(--surface-raised);
+  color: var(--accent-liquid);
+}
+
+.seg-opt.active.locked {
+  background: var(--surface-raised);
+  color: var(--accent-locked);
+}
+
+.color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.swatch-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background: var(--surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.swatch-btn.active {
+  border-color: var(--ink-primary);
+}
+
+.swatch-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+}
+
+.inline-error {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-danger);
+  margin: 0;
+}
+
+.manager-row {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.manager-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.manager-row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.archive-note {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  background: var(--surface-subtle);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ============================================================================
+ * SCREEN 2: INLINE + CHECK-IN SHEET (Overlay inside phone shell)
+ * ============================================================================ */
+.sheet-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: var(--scrim-bg);
+}
+
+.sheet-overlay.open {
+  display: flex;
+  animation: fadeIn 0.18s ease;
+}
+
+.wide-mode .sheet-overlay {
+  position: fixed;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.checkin-sheet {
+  width: 100%;
+  max-height: 94%;
+  overflow-y: auto;
+  background: var(--surface-raised);
+  border-top: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  box-shadow: var(--sheet-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  animation: slideUp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.wide-mode .checkin-sheet {
+  max-width: 440px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-hairline);
+}
+
+@keyframes slideUp {
+  from { transform: translateY(36px); opacity: 0.7; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--border-hairline);
+  margin: 0 auto 2px;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sheet-cat-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.sheet-cat-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sheet-prev-ctx {
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.sheet-display-box {
+  background: var(--surface-base);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.expr-line {
+  font-size: 14px;
+  color: var(--ink-secondary);
+  min-height: 20px;
+  word-break: break-all;
+}
+
+.eval-total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.eval-total {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.delta-preview {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+.delta-preview.positive {
+  background: var(--liquid-bg);
+  color: var(--accent-liquid);
+}
+
+.delta-preview.error {
+  background: var(--danger-bg);
+  color: var(--accent-danger);
+}
+
+.date-chip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.date-chip-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 0 12px;
+  min-height: 48px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.date-input-native {
+  background: transparent;
+  border: none;
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+/* Custom Math Keypad */
+.keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.key-btn {
+  appearance: none;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-base);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  min-height: 48px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.1s ease, transform 0.08s ease;
+  user-select: none;
+}
+
+.key-btn:hover {
+  background: var(--surface-subtle);
+}
+
+.key-btn:active {
+  transform: scale(0.95);
+}
+
+.key-btn.op {
+  background: var(--surface-subtle);
+  color: var(--accent-primary);
+}
+
+.key-btn.eq {
+  background: var(--liquid-bg);
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+/* Toast Feedback */
+.haptic-toast {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink-primary);
+  color: var(--surface-raised);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: var(--radius-full);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 60;
+  white-space: nowrap;
+}
+
+.haptic-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 440px) {
+  .proto-workspace {
+    padding: 8px 4px 24px;
+  }
+  .phone-shell {
+    border-width: 4px;
+    border-radius: 28px;
+    height: 780px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="proto-workspace">
+  <!-- PROTOTYPE TOOLBAR (State, Theme, Viewport, Surface Switcher) -->
+  <header class="proto-toolbar" aria-label="Prototype State and Theme Controls">
+    <div class="proto-brand">
+      <span class="proto-badge">Phase 1 Prototype</span>
+      <span class="proto-title">FinTrack — 4-Screen Key Flow</span>
+    </div>
+
+    <div class="proto-controls">
+      <div class="control-group" role="group" aria-label="Theme">
+        <span class="control-group-label">Theme</span>
+        <button class="ctrl-btn active" data-theme-btn="light" type="button">Light</button>
+        <button class="ctrl-btn" data-theme-btn="dark" type="button">Dark</button>
+      </div>
+
+      <div class="control-group" role="group" aria-label="Data State">
+        <span class="control-group-label">State</span>
+        <button class="ctrl-btn active" data-state-btn="populated" type="button">Populated</button>
+        <button class="ctrl-btn" data-state-btn="seeded" type="button">First-Launch (₹0)</button>
+        <button class="ctrl-btn" data-state-btn="error" type="button">Validation Error</button>
+        <button class="ctrl-btn" data-state-btn="archived" type="button">All Archived</button>
+      </div>
+
+      <div class="control-group" role="group" aria-label="Viewport">
+        <span class="control-group-label">Viewport</span>
+        <button class="ctrl-btn active" data-vp-btn="mobile" type="button">Mobile (390px)</button>
+        <button class="ctrl-btn" data-vp-btn="wide" type="button">Responsive Wide</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- INTERACTIVE PHONE / RESPONSIVE SHELL -->
+  <div class="stage-wrap">
+    <main class="phone-shell" id="phoneShell">
+      <!-- Simulated Mobile Status Bar -->
+      <div class="status-bar tnum" aria-hidden="true">
+        <span>9:41</span>
+        <span>2 Dec 2026</span>
+        <div class="status-icons">
+          <span>Offline</span>
+          <svg width="18" height="11" viewBox="0 0 18 11" fill="none">
+            <rect x="0.5" y="0.5" width="14" height="10" rx="2" stroke="currentColor" stroke-opacity="0.6"/>
+            <rect x="2" y="2" width="10" height="7" rx="1" fill="currentColor"/>
+            <rect x="15.5" y="3.5" width="2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.6"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="app-viewport" id="appViewport">
+        <!-- DYNAMIC HEADER -->
+        <div class="app-header" id="appHeader"></div>
+
+        <!-- SURFACE 1: HOME DASHBOARD -->
+        <section class="screen active" id="screen-dashboard" aria-label="Home Dashboard"></section>
+
+        <!-- SURFACE 3: CATEGORY DETAIL -->
+        <section class="screen" id="screen-detail" aria-label="Category Detail"></section>
+
+        <!-- SURFACE 4: CATEGORY MANAGER -->
+        <section class="screen" id="screen-manager" aria-label="Category Manager"></section>
+      </div>
+
+      <!-- SURFACE 2: INLINE + CHECK-IN SHEET -->
+      <div class="sheet-overlay" id="checkinOverlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="checkin-sheet" id="checkinSheet"></div>
+      </div>
+
+      <!-- HAPTIC / SAVE CONFIRMATION TOAST -->
+      <div class="haptic-toast" id="hapticToast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const TODAY = '2026-12-02';
+  const COLOR_PALETTE = [
+    '#0F766E', // Emerald
+    '#1D4ED8', // Calm Blue
+    '#6D28D9', // Slate Plum
+    '#B45309', // Warm Amber
+    '#0E7490', // Deep Teal
+    '#4D7C0F'  // Olive Moss
+  ];
+
+  // ==========================================================================
+  // INDIAN LAKH / CRORE FORMATTER & SAFE ARITHMETIC EVALUATOR
+  // ==========================================================================
+  function round2(n) {
+    return Math.round((n + Number.EPSILON) * 100) / 100;
+  }
+
+  function formatINR(value, withPlus) {
+    const num = round2(Number(value) || 0);
+    const sign = num < 0 ? '-' : (withPlus && num > 0 ? '+' : '');
+    const abs = Math.abs(num);
+    const hasFraction = Math.round((abs - Math.floor(abs)) * 100) !== 0;
+    const fixed = hasFraction ? abs.toFixed(2) : Math.round(abs).toString();
+    const parts = fixed.split('.');
+    let intPart = parts[0];
+    const decPart = parts[1] ? '.' + parts[1] : '';
+
+    if (intPart.length > 3) {
+      const last3 = intPart.slice(-3);
+      const rest = intPart.slice(0, -3);
+      intPart = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + last3;
+    }
+    return sign + '₹' + intPart + decPart;
+  }
+
+  function formatDateShort(isoDate) {
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${d} ${months[m - 1]}`;
+  }
+
+  function formatDateFull(isoDate) {
+    if (isoDate === TODAY) return 'Today, 2 Dec';
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${d} ${months[m - 1]} ${y}`;
+  }
+
+  function daysBetween(isoA, isoB) {
+    const a = new Date(isoA + 'T00:00:00Z');
+    const b = new Date(isoB + 'T00:00:00Z');
+    return Math.round((b - a) / 86400000);
+  }
+
+  function formatStaleness(latestEntry) {
+    if (!latestEntry) return 'No entries yet';
+    const diff = daysBetween(latestEntry.entry_date, TODAY);
+    if (diff <= 0) return 'Updated today';
+    return `Updated ${diff}d ago`;
+  }
+
+  // Safe deterministic arithmetic parser (+, -, *, /, decimals, unary leading -)
+  function evaluateMath(rawExpr) {
+    const expr = (rawExpr || '').replace(/\s+/g, '');
+    if (!expr) {
+      return { valid: false, empty: true, value: null, error: 'Enter an amount' };
+    }
+    if (!/^[0-9+\-*/.]+$/.test(expr)) {
+      return { valid: false, value: null, error: 'Invalid characters' };
+    }
+    if (/[+\-*/.]$/.test(expr)) {
+      return { valid: false, value: null, error: 'Finish expression' };
+    }
+    if (/[+\-*/]{2,}/.test(expr) && !/^[+-]/.test(expr)) {
+      return { valid: false, value: null, error: 'Malformed expression' };
+    }
+
+    // Tokenize numbers and operators
+    const tokens = [];
+    let i = 0;
+    while (i < expr.length) {
+      const ch = expr[i];
+      if ((ch === '-' || ch === '+') && (i === 0 || /[+\-*/]/.test(expr[i - 1]))) {
+        // Unary sign
+        let numStr = ch;
+        i++;
+        let dotCount = 0;
+        let digitCount = 0;
+        while (i < expr.length && (/[0-9.]/.test(expr[i]))) {
+          if (expr[i] === '.') dotCount++;
+          else digitCount++;
+          numStr += expr[i++];
+        }
+        if (digitCount === 0 || dotCount > 1) {
+          return { valid: false, value: null, error: 'Malformed expression' };
+        }
+        tokens.push(parseFloat(numStr));
+      } else if (/[0-9.]/.test(ch)) {
+        let numStr = '';
+        let dotCount = 0;
+        let digitCount = 0;
+        while (i < expr.length && /[0-9.]/.test(expr[i])) {
+          if (expr[i] === '.') dotCount++;
+          else digitCount++;
+          numStr += expr[i++];
+        }
+        if (digitCount === 0 || dotCount > 1) {
+          return { valid: false, value: null, error: 'Malformed expression' };
+        }
+        tokens.push(parseFloat(numStr));
+      } else if (/[+\-*/]/.test(ch)) {
+        if (tokens.length === 0 || typeof tokens[tokens.length - 1] !== 'number') {
+          return { valid: false, value: null, error: 'Malformed expression' };
+        }
+        tokens.push(ch);
+        i++;
+      } else {
+        return { valid: false, value: null, error: 'Malformed expression' };
+      }
+    }
+
+    // Pass 1: * and /
+    const pass1 = [tokens[0]];
+    for (let j = 1; j < tokens.length; j += 2) {
+      const op = tokens[j];
+      const rhs = tokens[j + 1];
+      if (typeof rhs !== 'number') {
+        return { valid: false, value: null, error: 'Finish expression' };
+      }
+      if (op === '*') {
+        pass1[pass1.length - 1] = pass1[pass1.length - 1] * rhs;
+      } else if (op === '/') {
+        if (rhs === 0) {
+          return { valid: false, value: null, error: 'Cannot divide by zero' };
+        }
+        pass1[pass1.length - 1] = pass1[pass1.length - 1] / rhs;
+      } else {
+        pass1.push(op, rhs);
+      }
+    }
+
+    // Pass 2: + and -
+    let acc = pass1[0];
+    for (let k = 1; k < pass1.length; k += 2) {
+      const op = pass1[k];
+      const rhs = pass1[k + 1];
+      acc = op === '+' ? acc + rhs : acc - rhs;
+    }
+
+    if (!Number.isFinite(acc)) {
+      return { valid: false, value: null, error: 'Invalid calculation' };
+    }
+    const rounded = round2(acc);
+    if (rounded < 0) {
+      return { valid: false, value: rounded, error: 'Amount cannot be negative' };
+    }
+    return { valid: true, value: rounded, error: null };
+  }
+
+  // ==========================================================================
+  // SEED DATASETS (Matches EXPERIENCE.md & epic-fintrack-phase-1.md)
+  // ==========================================================================
+  function createPopulatedDataset() {
+    return {
+      categories: [
+        { id: 'cat-fd', name: 'Fixed Deposit', liquidity: 'Liquid', color: '#0F766E', archived_at: null },
+        { id: 'cat-stock', name: 'Stock', liquidity: 'Liquid', color: '#1D4ED8', archived_at: null },
+        { id: 'cat-mf', name: 'Mutual Fund', liquidity: 'Liquid', color: '#0E7490', archived_at: null },
+        { id: 'cat-ppf', name: 'PPF', liquidity: 'Locked', color: '#B45309', archived_at: null }
+      ],
+      entries: [
+        // Fixed Deposit (ends ₹4,20,000 on 2026-11-18 -> 14d ago)
+        { id: 'e-fd-1', category_id: 'cat-fd', amount: 310000, entry_date: '2025-11-15', created_at: '2025-11-15T09:10:00' },
+        { id: 'e-fd-2', category_id: 'cat-fd', amount: 350000, entry_date: '2026-03-10', created_at: '2026-03-10T10:15:00' },
+        { id: 'e-fd-3', category_id: 'cat-fd', amount: 385000, entry_date: '2026-07-05', created_at: '2026-07-05T11:20:00' },
+        { id: 'e-fd-4', category_id: 'cat-fd', amount: 405000, entry_date: '2026-10-02', created_at: '2026-10-02T14:00:00' },
+        { id: 'e-fd-5', category_id: 'cat-fd', amount: 420000, entry_date: '2026-11-18', created_at: '2026-11-18T18:30:00' },
+
+        // Stock (ends ₹7,65,000 on 2026-11-24 -> 8d ago)
+        { id: 'e-st-1', category_id: 'cat-stock', amount: 520000, entry_date: '2025-11-20', created_at: '2025-11-20T16:00:00' },
+        { id: 'e-st-2', category_id: 'cat-stock', amount: 585000, entry_date: '2026-02-18', created_at: '2026-02-18T17:10:00' },
+        { id: 'e-st-3', category_id: 'cat-stock', amount: 640000, entry_date: '2026-06-14', created_at: '2026-06-14T19:05:00' },
+        { id: 'e-st-4', category_id: 'cat-stock', amount: 710000, entry_date: '2026-09-22', created_at: '2026-09-22T20:15:00' },
+        { id: 'e-st-5', category_id: 'cat-stock', amount: 742000, entry_date: '2026-11-05', created_at: '2026-11-05T10:30:00' },
+        { id: 'e-st-6', category_id: 'cat-stock', amount: 765000, entry_date: '2026-11-24', created_at: '2026-11-24T21:12:00' },
+
+        // Mutual Fund (ends ₹8,45,000 on 2026-11-14 -> 18d ago; prev ₹8,28,000 on 2026-10-20)
+        { id: 'e-mf-1', category_id: 'cat-mf', amount: 590000, entry_date: '2025-11-12', created_at: '2025-11-12T08:45:00' },
+        { id: 'e-mf-2', category_id: 'cat-mf', amount: 655000, entry_date: '2026-03-04', created_at: '2026-03-04T09:30:00' },
+        { id: 'e-mf-3', category_id: 'cat-mf', amount: 720000, entry_date: '2026-06-28', created_at: '2026-06-28T13:20:00' },
+        { id: 'e-mf-4', category_id: 'cat-mf', amount: 790000, entry_date: '2026-09-12', created_at: '2026-09-12T15:10:00' },
+        { id: 'e-mf-5', category_id: 'cat-mf', amount: 828000, entry_date: '2026-10-20', created_at: '2026-10-20T11:40:00' },
+        { id: 'e-mf-6', category_id: 'cat-mf', amount: 845000, entry_date: '2026-11-14', created_at: '2026-11-14T19:45:00' },
+
+        // PPF (Locked, ends ₹4,55,000 on 2026-11-11 -> 21d ago)
+        { id: 'e-pp-1', category_id: 'cat-ppf', amount: 340000, entry_date: '2025-11-10', created_at: '2025-11-10T10:00:00' },
+        { id: 'e-pp-2', category_id: 'cat-ppf', amount: 380000, entry_date: '2026-04-05', created_at: '2026-04-05T10:10:00' },
+        { id: 'e-pp-3', category_id: 'cat-ppf', amount: 415000, entry_date: '2026-07-10', created_at: '2026-07-10T12:00:00' },
+        { id: 'e-pp-4', category_id: 'cat-ppf', amount: 440000, entry_date: '2026-10-08', created_at: '2026-10-08T16:40:00' },
+        { id: 'e-pp-5', category_id: 'cat-ppf', amount: 455000, entry_date: '2026-11-11', created_at: '2026-11-11T09:25:00' }
+      ]
+    };
+  }
+
+  function createSeededDataset() {
+    return {
+      categories: [
+        { id: 'cat-fd', name: 'Fixed Deposit', liquidity: 'Liquid', color: '#0F766E', archived_at: null },
+        { id: 'cat-stock', name: 'Stock', liquidity: 'Liquid', color: '#1D4ED8', archived_at: null },
+        { id: 'cat-mf', name: 'Mutual Fund', liquidity: 'Liquid', color: '#0E7490', archived_at: null },
+        { id: 'cat-ppf', name: 'PPF', liquidity: 'Locked', color: '#B45309', archived_at: null }
+      ],
+      entries: []
+    };
+  }
+
+  // ==========================================================================
+  // APPLICATION STATE
+  // ==========================================================================
+  const appState = {
+    theme: 'light',
+    viewport: 'mobile',
+    preset: 'populated',
+    screen: 'dashboard', // 'dashboard' | 'detail' | 'manager'
+    detailCatId: null,
+    dashRange: '6M',
+    detailRange: 'All',
+    categories: [],
+    entries: [],
+    pulseWorth: false,
+
+    // Check-In Sheet State
+    sheet: {
+      open: false,
+      catId: null,
+      editEntryId: null,
+      expr: '',
+      entryDate: TODAY,
+      dateError: null
+    },
+
+    // Detail inline delete confirmation
+    confirmDeleteEntryId: null,
+
+    // Category Manager state
+    managerFormOpen: false,
+    managerEditCatId: null,
+    managerFormName: '',
+    managerFormLiq: 'Liquid',
+    managerFormColor: COLOR_PALETTE[0],
+    managerFormError: null,
+    confirmArchiveCatId: null
+  };
+
+  function loadPreset(presetName) {
+    appState.preset = presetName;
+    appState.screen = 'dashboard';
+    appState.detailCatId = null;
+    appState.confirmDeleteEntryId = null;
+    appState.managerFormOpen = false;
+    appState.confirmArchiveCatId = null;
+    appState.sheet.open = false;
+
+    if (presetName === 'seeded') {
+      const ds = createSeededDataset();
+      appState.categories = ds.categories;
+      appState.entries = ds.entries;
+    } else if (presetName === 'archived') {
+      const ds = createPopulatedDataset();
+      ds.categories.forEach(c => { c.archived_at = '2026-12-01'; });
+      appState.categories = ds.categories;
+      appState.entries = ds.entries;
+      appState.dashRange = '1Y';
+    } else {
+      const ds = createPopulatedDataset();
+      appState.categories = ds.categories;
+      appState.entries = ds.entries;
+      if (presetName === 'error') {
+        openCheckInSheet('cat-fd', null, '420000 / 0');
+      }
+    }
+    render();
+  }
+
+  // ==========================================================================
+  // CARRY-FORWARD AGGREGATION ENGINE (INV-3 / C3)
+  // ==========================================================================
+  function getEntriesForCategory(catId) {
+    return appState.entries
+      .filter(e => e.category_id === catId)
+      .slice()
+      .sort((a, b) => {
+        if (a.entry_date !== b.entry_date) return b.entry_date.localeCompare(a.entry_date);
+        return b.created_at.localeCompare(a.created_at);
+      });
+  }
+
+  function getLatestEntryOnOrBefore(catId, dateStr, excludeEntryId) {
+    const cat = appState.categories.find(c => c.id === catId);
+    if (!cat) return null;
+    if (cat.archived_at && dateStr >= cat.archived_at) return null;
+
+    const matching = appState.entries
+      .filter(e => e.category_id === catId && e.entry_date <= dateStr && e.id !== excludeEntryId)
+      .sort((a, b) => {
+        if (a.entry_date !== b.entry_date) return b.entry_date.localeCompare(a.entry_date);
+        return b.created_at.localeCompare(a.created_at);
+      });
+    return matching[0] || null;
+  }
+
+  function getPrecedingEntry(catId, targetDate, excludeEntryId) {
+    // Chronologically preceding entry for live delta preview
+    const candidates = appState.entries
+      .filter(e => e.category_id === catId && e.id !== excludeEntryId && (excludeEntryId ? e.entry_date <= targetDate : e.entry_date <= targetDate))
+      .sort((a, b) => {
+        if (a.entry_date !== b.entry_date) return b.entry_date.localeCompare(a.entry_date);
+        return b.created_at.localeCompare(a.created_at);
+      });
+    if (excludeEntryId) {
+      const targetEntry = appState.entries.find(e => e.id === excludeEntryId);
+      const strictlyBefore = candidates.filter(e => {
+        if (e.entry_date < targetDate) return true;
+        if (e.entry_date === targetDate && targetEntry) return e.created_at < targetEntry.created_at;
+        return false;
+      });
+      return strictlyBefore[0] || null;
+    }
+    return candidates[0] || null;
+  }
+
+  function computePortfolioOnDate(dateStr) {
+    let total = 0;
+    let liquid = 0;
+    let locked = 0;
+    appState.categories.forEach(cat => {
+      if (cat.archived_at && dateStr >= cat.archived_at) return;
+      const latest = getLatestEntryOnOrBefore(cat.id, dateStr, null);
+      if (latest) {
+        total += latest.amount;
+        if (cat.liquidity === 'Liquid') liquid += latest.amount;
+        else locked += latest.amount;
+      }
+    });
+    return { total: round2(total), liquid: round2(liquid), locked: round2(locked) };
+  }
+
+  function getRangeStartDate(rangeKey) {
+    const base = new Date(TODAY + 'T00:00:00Z');
+    if (rangeKey === '1M') base.setUTCMonth(base.getUTCMonth() - 1);
+    else if (rangeKey === '3M') base.setUTCMonth(base.getUTCMonth() - 3);
+    else if (rangeKey === '6M') base.setUTCMonth(base.getUTCMonth() - 6);
+    else if (rangeKey === '1Y') base.setUTCFullYear(base.getUTCFullYear() - 1);
+    else return null;
+    return base.toISOString().slice(0, 10);
+  }
+
+  function buildPortfolioSeries(rangeKey) {
+    const allDatesSet = new Set();
+    appState.entries.forEach(e => allDatesSet.add(e.entry_date));
+    appState.categories.forEach(c => { if (c.archived_at) allDatesSet.add(c.archived_at); });
+    if (allDatesSet.size === 0) return [];
+    allDatesSet.add(TODAY);
+
+    const sortedDates = Array.from(allDatesSet).sort();
+    const startDate = getRangeStartDate(rangeKey);
+
+    let datesInWindow = sortedDates;
+    if (startDate) {
+      const inside = sortedDates.filter(d => d >= startDate);
+      datesInWindow = [startDate, ...inside];
+      datesInWindow = Array.from(new Set(datesInWindow)).sort();
+    }
+
+    // Filter out points before earliest real entry
+    const earliestEntry = sortedDates[0];
+    datesInWindow = datesInWindow.filter(d => d >= earliestEntry);
+
+    return datesInWindow.map(d => {
+      const snap = computePortfolioOnDate(d);
+      return { date: d, value: snap.total, liquid: snap.liquid, locked: snap.locked };
+    });
+  }
+
+  function buildCategorySeries(catId, rangeKey) {
+    const catEntries = appState.entries
+      .filter(e => e.category_id === catId)
+      .slice()
+      .sort((a, b) => {
+        if (a.entry_date !== b.entry_date) return a.entry_date.localeCompare(b.entry_date);
+        return a.created_at.localeCompare(b.created_at);
+      });
+    if (catEntries.length === 0) return [];
+
+    // Deduplicate same-date keeping latest timestamp
+    const byDate = new Map();
+    catEntries.forEach(e => byDate.set(e.entry_date, e.amount));
+
+    const uniqueDates = Array.from(byDate.keys()).sort();
+    const startDate = getRangeStartDate(rangeKey);
+    let points = uniqueDates.map(d => ({ date: d, value: byDate.get(d) }));
+
+    if (startDate) {
+      const filtered = points.filter(p => p.date >= startDate);
+      const prior = points.filter(p => p.date < startDate).pop();
+      if (prior && (filtered.length === 0 || filtered[0].date > startDate)) {
+        points = [{ date: startDate, value: prior.value }, ...filtered];
+      } else {
+        points = filtered;
+      }
+    }
+    return points;
+  }
+
+  // ==========================================================================
+  // SVG LINE & AREA CHART RENDERER WITH TOUCH / HOVER SCRUBBING
+  // ==========================================================================
+  function renderChartBlock(points, rangeKey, scope, accentColor) {
+    const distinctDates = new Set(points.map(p => p.date)).size;
+    const ranges = ['1M', '3M', '6M', '1Y', 'All'];
+
+    let graphHtml = '';
+    if (points.length < 2 || distinctDates < 2) {
+      graphHtml = `
+        <div class="chart-empty">
+          <div class="chart-empty-dot" style="${accentColor ? `background:${accentColor}` : ''}"></div>
+          <p class="chart-empty-text">Log 2+ dates to plot your trend</p>
+        </div>
+      `;
+    } else {
+      const W = 310;
+      const H = 132;
+      const padX = 8;
+      const padY = 14;
+
+      const tMin = new Date(points[0].date + 'T00:00:00Z').getTime();
+      const tMax = new Date(points[points.length - 1].date + 'T00:00:00Z').getTime();
+      const tSpan = Math.max(tMax - tMin, 1);
+
+      const vals = points.map(p => p.value);
+      let vMin = Math.min(...vals);
+      let vMax = Math.max(...vals);
+      if (vMin === vMax) {
+        vMin = Math.max(0, vMin * 0.9);
+        vMax = vMax === 0 ? 100 : vMax * 1.1;
+      } else {
+        const margin = (vMax - vMin) * 0.14;
+        vMin = Math.max(0, vMin - margin);
+        vMax = vMax + margin;
+      }
+      const vSpan = Math.max(vMax - vMin, 1);
+
+      const coords = points.map(p => {
+        const t = new Date(p.date + 'T00:00:00Z').getTime();
+        const x = padX + ((t - tMin) / tSpan) * (W - padX * 2);
+        const y = H - padY - ((p.value - vMin) / vSpan) * (H - padY * 2);
+        return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), date: p.date, value: p.value };
+      });
+
+      const linePath = coords.map((c, idx) => `${idx === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
+      const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${H - 4} L ${coords[0].x} ${H - 4} Z`;
+      const strokeCol = accentColor || 'var(--accent-primary)';
+      const gradId = `grad-${scope}`;
+      const latest = coords[coords.length - 1];
+
+      graphHtml = `
+        <div class="chart-tooltip-bar tnum" id="tooltip-${scope}">
+          <span>${formatDateFull(latest.date)}</span>
+          <span class="chart-tooltip-val">${formatINR(latest.value)}</span>
+        </div>
+        <div class="chart-container" data-chart-scope="${scope}" data-coords='${JSON.stringify(coords)}'>
+          <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Actual valuation trend graph">
+            <defs>
+              <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.22"></stop>
+                <stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.0"></stop>
+              </linearGradient>
+            </defs>
+            <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="var(--border-hairline)" stroke-dasharray="3 3" stroke-width="1"/>
+            <line x1="${padX}" y1="${padY}" x2="${W - padX}" y2="${padY}" stroke="var(--border-hairline)" stroke-dasharray="3 3" stroke-width="1"/>
+            <path d="${areaPath}" fill="url(#${gradId})"></path>
+            <path d="${linePath}" fill="none" stroke="${strokeCol}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <line class="scrub-line" id="scrub-line-${scope}" x1="${latest.x}" y1="4" x2="${latest.x}" y2="${H - 4}" stroke="var(--ink-muted)" stroke-width="1" stroke-dasharray="2 2" opacity="0"></line>
+            ${coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="2.8" fill="var(--surface-raised)" stroke="${strokeCol}" stroke-width="1.8"></circle>`).join('')}
+            <circle class="scrub-dot" id="scrub-dot-${scope}" cx="${latest.x}" cy="${latest.y}" r="5" fill="${strokeCol}" stroke="var(--surface-raised)" stroke-width="2"></circle>
+          </svg>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="chart-section">
+        ${graphHtml}
+        <div class="range-pills" role="tablist" aria-label="Trend time range">
+          ${ranges.map(r => `
+            <button type="button" class="range-pill ${r === rangeKey ? 'active' : ''}" data-range-scope="${scope}" data-range-val="${r}">${r}</button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function attachChartScrubbing() {
+    document.querySelectorAll('.chart-container[data-chart-scope]').forEach(el => {
+      const scope = el.dataset.chartScope;
+      const coords = JSON.parse(el.dataset.coords || '[]');
+      if (!coords.length) return;
+
+      const tooltipEl = document.getElementById(`tooltip-${scope}`);
+      const scrubLine = document.getElementById(`scrub-line-${scope}`);
+      const scrubDot = document.getElementById(`scrub-dot-${scope}`);
+
+      function updateAtClientX(clientX) {
+        const rect = el.getBoundingClientRect();
+        const relX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * 310;
+        let nearest = coords[0];
+        let minDist = Infinity;
+        for (const c of coords) {
+          const d = Math.abs(c.x - relX);
+          if (d < minDist) {
+            minDist = d;
+            nearest = c;
+          }
+        }
+        if (tooltipEl) {
+          tooltipEl.innerHTML = `<span>${formatDateFull(nearest.date)}</span><span class="chart-tooltip-val">${formatINR(nearest.value)}</span>`;
+        }
+        if (scrubLine) {
+          scrubLine.setAttribute('x1', nearest.x);
+          scrubLine.setAttribute('x2', nearest.x);
+          scrubLine.setAttribute('opacity', '1');
+        }
+        if (scrubDot) {
+          scrubDot.setAttribute('cx', nearest.x);
+          scrubDot.setAttribute('cy', nearest.y);
+        }
+      }
+
+      function resetScrub() {
+        const last = coords[coords.length - 1];
+        if (tooltipEl) {
+          tooltipEl.innerHTML = `<span>${formatDateFull(last.date)}</span><span class="chart-tooltip-val">${formatINR(last.value)}</span>`;
+        }
+        if (scrubLine) scrubLine.setAttribute('opacity', '0');
+        if (scrubDot) {
+          scrubDot.setAttribute('cx', last.x);
+          scrubDot.setAttribute('cy', last.y);
+        }
+      }
+
+      el.addEventListener('pointerdown', e => updateAtClientX(e.clientX));
+      el.addEventListener('pointermove', e => updateAtClientX(e.clientX));
+      el.addEventListener('pointerleave', resetScrub);
+    });
+  }
+
+  // ==========================================================================
+  // RENDER HEADER & 4 SURFACES
+  // ==========================================================================
+  function renderHeader() {
+    const header = document.getElementById('appHeader');
+    if (appState.screen === 'dashboard') {
+      header.innerHTML = `
+        <div class="header-left">
+          <h1 class="app-wordmark">FinTrack</h1>
+        </div>
+        <button type="button" class="icon-btn-48" id="btnOpenManager" aria-label="Manage Categories">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Manage</span>
+        </button>
+      `;
+    } else if (appState.screen === 'detail') {
+      const cat = appState.categories.find(c => c.id === appState.detailCatId);
+      header.innerHTML = `
+        <div class="header-left">
+          <button type="button" class="icon-btn-48" id="btnBackDash" aria-label="Back to Dashboard" style="padding:0;width:48px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <span class="cat-dot" style="background:${cat ? cat.color : 'var(--accent-primary)'};margin-top:0;"></span>
+          <h1 class="page-title">${cat ? escapeHtml(cat.name) : 'Category'}</h1>
+        </div>
+        ${cat && !cat.archived_at ? `
+          <button type="button" class="icon-btn-48 primary-circle" id="btnDetailCheckIn" aria-label="Check in ${escapeHtml(cat.name)}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        ` : ''}
+      `;
+    } else if (appState.screen === 'manager') {
+      header.innerHTML = `
+        <div class="header-left">
+          <button type="button" class="icon-btn-48" id="btnBackDash" aria-label="Back to Dashboard" style="padding:0;width:48px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <h1 class="page-title">Manage Categories</h1>
+        </div>
+        <button type="button" class="icon-btn-48" id="btnNewCategory">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>New</span>
+        </button>
+      `;
+    }
+  }
+
+  function renderDashboard() {
+    const el = document.getElementById('screen-dashboard');
+    const activeCats = appState.categories.filter(c => !c.archived_at);
+    const snap = computePortfolioOnDate(TODAY);
+    const liqPct = snap.total > 0 ? Math.round((snap.liquid / snap.total) * 1000) / 10 : 0;
+    const lockPct = snap.total > 0 ? round2(100 - liqPct) : 0;
+    const series = buildPortfolioSeries(appState.dashRange);
+    const isSeededEmpty = activeCats.length > 0 && appState.entries.length === 0;
+
+    const heroHtml = `
+      <div class="hero-worth-card">
+        <div class="hero-eyebrow">
+          <span class="hero-label">Total Net Worth</span>
+          <span class="hero-asof tnum">As of 2 Dec 2026</span>
+        </div>
+        <p class="hero-amount tnum ${appState.pulseWorth ? 'pulse' : ''}">${formatINR(snap.total)}</p>
+
+        <div class="split-wrap">
+          <div class="split-bar" aria-label="Liquid vs Locked split">
+            <div class="split-seg-liquid" style="width:${snap.total > 0 ? liqPct : 0}%"></div>
+            <div class="split-seg-locked" style="width:${snap.total > 0 ? lockPct : 0}%"></div>
+          </div>
+          <div class="split-legend tnum">
+            <span class="legend-item">
+              <span class="legend-dot liquid"></span>
+              <span>Liquid ${formatINR(snap.liquid)}${snap.total > 0 ? ` (${liqPct}%)` : ''}</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot locked"></span>
+              <span>Locked ${formatINR(snap.locked)}${snap.total > 0 ? ` (${lockPct}%)` : ''}</span>
+            </span>
+          </div>
+        </div>
+
+        ${renderChartBlock(series, appState.dashRange, 'dash', null)}
+      </div>
+    `;
+
+    let categoriesHtml = '';
+    if (activeCats.length === 0) {
+      categoriesHtml = `
+        <div class="archived-empty-card">
+          <h3>All categories archived</h3>
+          <p>Archive removes it from Dashboard; history stays safe.</p>
+          <button type="button" class="btn-primary" id="btnGoManagerFromEmpty">Open Category Manager</button>
+        </div>
+      `;
+    } else {
+      categoriesHtml = `
+        <div>
+          <div class="section-header">
+            <h2 class="section-title">Asset Categories</h2>
+            <span class="section-count tnum">${activeCats.length} active</span>
+          </div>
+          ${isSeededEmpty ? `<div class="seed-hint-banner">Tap + on any category to record your first check-in</div>` : ''}
+          <div class="category-list">
+            ${activeCats.map(cat => {
+              const latest = getLatestEntryOnOrBefore(cat.id, TODAY, null);
+              const val = latest ? latest.amount : 0;
+              const stale = formatStaleness(latest);
+              return `
+                <article class="category-card">
+                  <div class="category-card-body" data-open-detail="${cat.id}" role="button" tabindex="0" aria-label="Open ${escapeHtml(cat.name)} details">
+                    <div class="cat-left">
+                      <span class="cat-dot" style="background:${cat.color}"></span>
+                      <div class="cat-meta-col">
+                        <h3 class="cat-name">${escapeHtml(cat.name)}</h3>
+                        <div class="cat-badges">
+                          <span class="liq-pill ${cat.liquidity === 'Liquid' ? 'liquid' : 'locked'}">${cat.liquidity}</span>
+                          <span class="staleness-chip tnum">${stale}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="cat-amount-col">
+                      <div class="cat-amount tnum">${formatINR(val)}</div>
+                    </div>
+                  </div>
+                  <button type="button" class="quick-checkin-btn" data-checkin-cat="${cat.id}" aria-label="Update ${escapeHtml(cat.name)} valuation">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    el.innerHTML = `<div class="dashboard-grid">${heroHtml}${categoriesHtml}</div>`;
+    appState.pulseWorth = false;
+  }
+
+  function renderDetail() {
+    const el = document.getElementById('screen-detail');
+    const cat = appState.categories.find(c => c.id === appState.detailCatId);
+    if (!cat) {
+      el.innerHTML = '';
+      return;
+    }
+
+    const entries = getEntriesForCategory(cat.id);
+    const latest = entries[0] || null;
+    const series = buildCategorySeries(cat.id, appState.detailRange);
+
+    el.innerHTML = `
+      <div class="detail-summary-card">
+        <div class="hero-eyebrow">
+          <span class="liq-pill ${cat.liquidity === 'Liquid' ? 'liquid' : 'locked'}">${cat.liquidity}</span>
+          <span class="hero-asof tnum">${formatStaleness(latest)}</span>
+        </div>
+        <p class="detail-amount tnum">${formatINR(latest ? latest.amount : 0)}</p>
+        ${renderChartBlock(series, appState.detailRange, 'detail', cat.color)}
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">Valuation Audit Log</h2>
+        <span class="section-count tnum">${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}</span>
+      </div>
+
+      ${entries.length === 0 ? `
+        <div class="seed-hint-banner">No entries recorded yet for ${escapeHtml(cat.name)}. Tap + above to add one.</div>
+      ` : `
+        <div class="audit-list">
+          ${entries.map((entry, idx) => {
+            const prev = entries[idx + 1] || null;
+            const sameDateSiblings = entries.filter(x => x.entry_date === entry.entry_date).length > 1;
+            const timeLabel = sameDateSiblings ? ` · ${entry.created_at.slice(11, 16)}` : '';
+            let deltaHtml = '<span class="audit-delta">Initial entry</span>';
+            if (prev) {
+              const diff = round2(entry.amount - prev.amount);
+              const pct = prev.amount > 0 ? round2((diff / prev.amount) * 100) : null;
+              const pctTxt = pct !== null ? ` (${diff >= 0 ? '+' : ''}${pct}%)` : '';
+              deltaHtml = `<span class="audit-delta tnum ${diff > 0 ? 'pos' : ''}">${formatINR(diff, true)}${pctTxt}</span>`;
+            }
+
+            const isConfirming = appState.confirmDeleteEntryId === entry.id;
+            return `
+              <div class="audit-row">
+                <div class="audit-row-main">
+                  <div class="audit-date-col">
+                    <div class="audit-date tnum">${formatDateFull(entry.entry_date)}${timeLabel}</div>
+                    <div class="audit-sub">${idx === 0 ? 'Latest valuation' : 'Historical check-in'}</div>
+                  </div>
+                  <div class="audit-val-col">
+                    <div class="audit-val tnum">${formatINR(entry.amount)}</div>
+                    ${deltaHtml}
+                  </div>
+                </div>
+                <div class="audit-actions">
+                  ${isConfirming ? `
+                    <div class="confirm-bar">
+                      <span>Delete this entry?</span>
+                      <div style="display:flex;gap:8px;">
+                        <button type="button" class="row-action-btn" data-cancel-del>Cancel</button>
+                        <button type="button" class="btn-danger-ghost" data-confirm-del="${entry.id}">Delete</button>
+                      </div>
+                    </div>
+                  ` : `
+                    <button type="button" class="row-action-btn" data-edit-entry="${entry.id}">Edit</button>
+                    <button type="button" class="row-action-btn danger" data-ask-del="${entry.id}">Delete</button>
+                  `}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `}
+    `;
+  }
+
+  function renderManager() {
+    const el = document.getElementById('screen-manager');
+    const activeCats = appState.categories.filter(c => !c.archived_at);
+    const archivedCats = appState.categories.filter(c => !!c.archived_at);
+
+    const formHtml = appState.managerFormOpen ? `
+      <form class="manager-form-card" id="categoryForm">
+        <div class="section-header" style="margin-bottom:0;">
+          <h2 class="section-title">${appState.managerEditCatId ? 'Edit Category' : 'New Category'}</h2>
+        </div>
+        <div>
+          <label class="field-label" for="catNameInput">Category Name</label>
+          <input class="text-input" id="catNameInput" type="text" maxlength="32" placeholder="e.g. Sovereign Gold" value="${escapeHtml(appState.managerFormName)}" required />
+        </div>
+        <div>
+          <span class="field-label">Liquidity Classification</span>
+          <div class="segmented-toggle" role="group" aria-label="Liquidity type">
+            <button type="button" class="seg-opt liquid ${appState.managerFormLiq === 'Liquid' ? 'active' : ''}" data-form-liq="Liquid">Liquid</button>
+            <button type="button" class="seg-opt locked ${appState.managerFormLiq === 'Locked' ? 'active' : ''}" data-form-liq="Locked">Locked</button>
+          </div>
+        </div>
+        <div>
+          <span class="field-label">Color</span>
+          <div class="color-swatches">
+            ${COLOR_PALETTE.map(col => `
+              <button type="button" class="swatch-btn ${appState.managerFormColor === col ? 'active' : ''}" data-form-color="${col}" aria-label="Select color ${col}">
+                <span class="swatch-dot" style="background:${col}"></span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        ${appState.managerFormError ? `<p class="inline-error" role="alert">${escapeHtml(appState.managerFormError)}</p>` : ''}
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn-secondary" id="btnCancelCatForm">Cancel</button>
+          <button type="submit" class="btn-primary">Save Category</button>
+        </div>
+      </form>
+    ` : '';
+
+    el.innerHTML = `
+      ${formHtml}
+
+      <div class="section-header">
+        <h2 class="section-title">Active Categories</h2>
+        <span class="section-count tnum">${activeCats.length}</span>
+      </div>
+
+      ${activeCats.length === 0 ? `
+        <div class="seed-hint-banner">No active categories. Unarchive below or tap + New to create one.</div>
+      ` : `
+        <div class="category-list" style="margin-bottom:24px;">
+          ${activeCats.map(cat => {
+            const count = appState.entries.filter(e => e.category_id === cat.id).length;
+            const askingArchive = appState.confirmArchiveCatId === cat.id;
+            return `
+              <div class="manager-row">
+                <div class="manager-row-top">
+                  <div class="cat-left" style="align-items:center;">
+                    <span class="cat-dot" style="background:${cat.color};margin-top:0;"></span>
+                    <div class="cat-meta-col">
+                      <div class="cat-name" style="margin-bottom:2px;">${escapeHtml(cat.name)}</div>
+                      <div class="cat-badges">
+                        <span class="liq-pill ${cat.liquidity === 'Liquid' ? 'liquid' : 'locked'}">${cat.liquidity}</span>
+                        <span class="staleness-chip tnum">${count} ${count === 1 ? 'entry' : 'entries'}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="manager-row-actions">
+                    <button type="button" class="row-action-btn" data-edit-cat="${cat.id}">Edit</button>
+                    <button type="button" class="row-action-btn" data-ask-archive="${cat.id}">Archive</button>
+                  </div>
+                </div>
+                ${askingArchive ? `
+                  <div class="archive-note">
+                    <span>Archive removes it from Dashboard; history stays safe.</span>
+                    <div style="display:flex;gap:8px;justify-content:flex-end;">
+                      <button type="button" class="row-action-btn" data-cancel-archive>Cancel</button>
+                      <button type="button" class="btn-primary" style="min-height:48px;font-size:13px;" data-confirm-archive="${cat.id}">Archive Category</button>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `}
+
+      <div class="section-header">
+        <h2 class="section-title">Archived Categories</h2>
+        <span class="section-count tnum">${archivedCats.length}</span>
+      </div>
+
+      ${archivedCats.length === 0 ? `
+        <div class="seed-hint-banner">No archived categories.</div>
+      ` : `
+        <div class="category-list">
+          ${archivedCats.map(cat => {
+            const count = appState.entries.filter(e => e.category_id === cat.id).length;
+            return `
+              <div class="manager-row">
+                <div class="manager-row-top">
+                  <div class="cat-left" style="align-items:center;">
+                    <span class="cat-dot" style="background:${cat.color};margin-top:0;opacity:0.55;"></span>
+                    <div class="cat-meta-col">
+                      <div class="cat-name" style="margin-bottom:2px;">${escapeHtml(cat.name)}</div>
+                      <div class="cat-badges">
+                        <span class="liq-pill ${cat.liquidity === 'Liquid' ? 'liquid' : 'locked'}">${cat.liquidity}</span>
+                        <span class="staleness-chip tnum">${count} preserved</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" class="row-action-btn" data-unarchive-cat="${cat.id}">Unarchive</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `}
+    `;
+  }
+
+  // ==========================================================================
+  // SURFACE 2: INLINE + CHECK-IN SHEET RENDERER
+  // ==========================================================================
+  function openCheckInSheet(catId, editEntryId, prefillExpr) {
+    const cat = appState.categories.find(c => c.id === catId);
+    if (!cat) return;
+
+    appState.sheet.open = true;
+    appState.sheet.catId = catId;
+    appState.sheet.editEntryId = editEntryId || null;
+    appState.sheet.dateError = null;
+
+    if (editEntryId) {
+      const existing = appState.entries.find(e => e.id === editEntryId);
+      appState.sheet.expr = existing ? String(existing.amount) : '';
+      appState.sheet.entryDate = existing ? existing.entry_date : TODAY;
+    } else {
+      appState.sheet.entryDate = TODAY;
+      if (typeof prefillExpr === 'string') {
+        appState.sheet.expr = prefillExpr;
+      } else {
+        const latest = getLatestEntryOnOrBefore(catId, TODAY, null);
+        appState.sheet.expr = latest ? String(latest.amount) : '';
+      }
+    }
+    renderSheet();
+  }
+
+  function renderSheet() {
+    const overlay = document.getElementById('checkinOverlay');
+    const sheetEl = document.getElementById('checkinSheet');
+    if (!appState.sheet.open) {
+      overlay.classList.remove('open');
+      sheetEl.innerHTML = '';
+      return;
+    }
+
+    overlay.classList.add('open');
+    const cat = appState.categories.find(c => c.id === appState.sheet.catId);
+    if (!cat) return;
+
+    const dateValid = appState.sheet.entryDate && appState.sheet.entryDate <= TODAY;
+    const dateError = !appState.sheet.entryDate
+      ? 'Select a valid date'
+      : (appState.sheet.entryDate > TODAY ? 'Future dates are not allowed' : null);
+
+    const evalRes = evaluateMath(appState.sheet.expr);
+    const prevEntry = getPrecedingEntry(cat.id, appState.sheet.entryDate || TODAY, appState.sheet.editEntryId);
+    const prevText = prevEntry
+      ? `Last: ${formatINR(prevEntry.amount)} · ${formatDateShort(prevEntry.entry_date)}`
+      : 'No prior entry before this date';
+
+    let deltaPillHtml = '';
+    if (dateError) {
+      deltaPillHtml = `<div class="delta-preview error" role="alert">${dateError}</div>`;
+    } else if (!evalRes.valid) {
+      if (!evalRes.empty) {
+        deltaPillHtml = `<div class="delta-preview error" role="alert">${evalRes.error}</div>`;
+      } else {
+        deltaPillHtml = `<div class="delta-preview">Enter current total valuation in INR (₹)</div>`;
+      }
+    } else if (prevEntry) {
+      const diff = round2(evalRes.value - prevEntry.amount);
+      const pct = prevEntry.amount > 0 ? round2((diff / prevEntry.amount) * 100) : null;
+      const pctTxt = pct !== null ? ` (${diff >= 0 ? '+' : ''}${pct}%)` : '';
+      const cls = diff > 0 ? 'positive' : '';
+      deltaPillHtml = `<div class="delta-preview tnum ${cls}">${formatINR(diff, true)}${pctTxt} since ${formatDateShort(prevEntry.entry_date)}</div>`;
+    } else {
+      deltaPillHtml = `<div class="delta-preview positive tnum">First valuation · ${formatINR(evalRes.value)}</div>`;
+    }
+
+    const canSave = evalRes.valid && !dateError;
+    const keys = [
+      '7', '8', '9', '/',
+      '4', '5', '6', '*',
+      '1', '2', '3', '-',
+      '.', '0', '⌫', '+'
+    ];
+
+    sheetEl.innerHTML = `
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div class="sheet-cat-info">
+          <span class="cat-dot" style="background:${cat.color};margin-top:0;"></span>
+          <span class="sheet-cat-name" id="sheetTitle">${escapeHtml(cat.name)}</span>
+          <span class="liq-pill ${cat.liquidity === 'Liquid' ? 'liquid' : 'locked'}">${cat.liquidity}</span>
+        </div>
+        <button type="button" class="icon-btn-48" id="btnCloseSheet" aria-label="Close check-in sheet" style="padding:0;width:48px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sheet-prev-ctx tnum">${prevText}</div>
+
+      <div class="sheet-display-box">
+        <div class="expr-line tnum">${escapeHtml(appState.sheet.expr || '0')}</div>
+        <div class="eval-total-row">
+          <span class="eval-total tnum">${evalRes.valid ? formatINR(evalRes.value) : '—'}</span>
+        </div>
+        ${deltaPillHtml}
+      </div>
+
+      <div class="date-chip-row">
+        <label class="date-chip-wrap" for="sheetDateInput">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>${appState.sheet.entryDate === TODAY ? 'Today ·' : 'Date ·'}</span>
+          <input class="date-input-native tnum" id="sheetDateInput" type="date" max="${TODAY}" value="${appState.sheet.entryDate}" />
+        </label>
+        ${appState.sheet.entryDate !== TODAY ? `
+          <button type="button" class="row-action-btn" id="btnResetToday">Today</button>
+        ` : ''}
+      </div>
+
+      <div class="keypad-grid" role="group" aria-label="Math valuation keypad">
+        ${keys.map(k => {
+          const isOp = ['/', '*', '-', '+'].includes(k);
+          return `<button type="button" class="key-btn tnum ${isOp ? 'op' : ''}" data-key="${k}" aria-label="${k === '⌫' ? 'Backspace' : k}">${k}</button>`;
+        }).join('')}
+        <button type="button" class="key-btn op" id="btnKeyClear" style="grid-column:span 2;font-size:14px;">Clear</button>
+        <button type="button" class="key-btn eq" id="btnKeyEquals" style="grid-column:span 2;" aria-label="Evaluate expression">=</button>
+      </div>
+
+      <button type="button" class="btn-primary" id="btnSaveValuation" ${canSave ? '' : 'disabled'}>
+        ${appState.sheet.editEntryId ? 'Update Valuation' : 'Save Valuation'}
+      </button>
+    `;
+  }
+
+  // ==========================================================================
+  // RENDER COORDINATOR
+  // ==========================================================================
+  function render() {
+    document.documentElement.setAttribute('data-theme', appState.theme);
+    const shell = document.getElementById('phoneShell');
+    shell.classList.toggle('wide-mode', appState.viewport === 'wide');
+
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(`screen-${appState.screen}`).classList.add('active');
+
+    renderHeader();
+    if (appState.screen === 'dashboard') renderDashboard();
+    else if (appState.screen === 'detail') renderDetail();
+    else if (appState.screen === 'manager') renderManager();
+
+    renderSheet();
+    attachChartScrubbing();
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('hapticToast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // ==========================================================================
+  // EVENT DELEGATION (Toolbar, 4 Surfaces, Sheet Keypad & Forms)
+  // ==========================================================================
+  document.addEventListener('click', e => {
+    const target = e.target;
+
+    // Toolbar controls
+    const themeBtn = target.closest('[data-theme-btn]');
+    if (themeBtn) {
+      appState.theme = themeBtn.dataset.themeBtn;
+      document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.toggle('active', b === themeBtn));
+      render();
+      return;
+    }
+
+    const stateBtn = target.closest('[data-state-btn]');
+    if (stateBtn) {
+      document.querySelectorAll('[data-state-btn]').forEach(b => b.classList.toggle('active', b === stateBtn));
+      loadPreset(stateBtn.dataset.stateBtn);
+      return;
+    }
+
+    const vpBtn = target.closest('[data-vp-btn]');
+    if (vpBtn) {
+      appState.viewport = vpBtn.dataset.vpBtn;
+      document.querySelectorAll('[data-vp-btn]').forEach(b => b.classList.toggle('active', b === vpBtn));
+      render();
+      return;
+    }
+
+    // Header navigation
+    if (target.closest('#btnOpenManager') || target.closest('#btnGoManagerFromEmpty')) {
+      appState.screen = 'manager';
+      appState.managerFormOpen = false;
+      appState.confirmArchiveCatId = null;
+      render();
+      return;
+    }
+
+    if (target.closest('#btnBackDash')) {
+      appState.screen = 'dashboard';
+      appState.confirmDeleteEntryId = null;
+      render();
+      return;
+    }
+
+    if (target.closest('#btnDetailCheckIn')) {
+      openCheckInSheet(appState.detailCatId, null);
+      return;
+    }
+
+    // Range pills
+    const rangeBtn = target.closest('.range-pill');
+    if (rangeBtn) {
+      const scope = rangeBtn.dataset.rangeScope;
+      const val = rangeBtn.dataset.rangeVal;
+      if (scope === 'dash') appState.dashRange = val;
+      else if (scope === 'detail') appState.detailRange = val;
+      render();
+      return;
+    }
+
+    // Category card quick + button (must run before card body)
+    const plusBtn = target.closest('[data-checkin-cat]');
+    if (plusBtn) {
+      e.stopPropagation();
+      openCheckInSheet(plusBtn.dataset.checkinCat, null);
+      return;
+    }
+
+    // Category card body -> Detail
+    const cardBody = target.closest('[data-open-detail]');
+    if (cardBody) {
+      appState.detailCatId = cardBody.dataset.openDetail;
+      appState.screen = 'detail';
+      appState.confirmDeleteEntryId = null;
+      render();
+      return;
+    }
+
+    // Detail audit row edit / delete
+    const editEntryBtn = target.closest('[data-edit-entry]');
+    if (editEntryBtn) {
+      openCheckInSheet(appState.detailCatId, editEntryBtn.dataset.editEntry);
+      return;
+    }
+
+    const askDelBtn = target.closest('[data-ask-del]');
+    if (askDelBtn) {
+      appState.confirmDeleteEntryId = askDelBtn.dataset.askDel;
+      renderDetail();
+      return;
+    }
+
+    if (target.closest('[data-cancel-del]')) {
+      appState.confirmDeleteEntryId = null;
+      renderDetail();
+      return;
+    }
+
+    const confirmDelBtn = target.closest('[data-confirm-del]');
+    if (confirmDelBtn) {
+      const id = confirmDelBtn.dataset.confirmDel;
+      appState.entries = appState.entries.filter(x => x.id !== id);
+      appState.confirmDeleteEntryId = null;
+      appState.pulseWorth = true;
+      showToast('Entry deleted');
+      render();
+      return;
+    }
+
+    // Manager actions
+    if (target.closest('#btnNewCategory')) {
+      appState.managerFormOpen = true;
+      appState.managerEditCatId = null;
+      appState.managerFormName = '';
+      appState.managerFormLiq = 'Liquid';
+      appState.managerFormColor = COLOR_PALETTE[0];
+      appState.managerFormError = null;
+      renderManager();
+      return;
+    }
+
+    if (target.closest('#btnCancelCatForm')) {
+      appState.managerFormOpen = false;
+      appState.managerFormError = null;
+      renderManager();
+      return;
+    }
+
+    const liqOpt = target.closest('[data-form-liq]');
+    if (liqOpt) {
+      appState.managerFormLiq = liqOpt.dataset.formLiq;
+      renderManager();
+      return;
+    }
+
+    const colorBtn = target.closest('[data-form-color]');
+    if (colorBtn) {
+      appState.managerFormColor = colorBtn.dataset.formColor;
+      renderManager();
+      return;
+    }
+
+    const editCatBtn = target.closest('[data-edit-cat]');
+    if (editCatBtn) {
+      const cat = appState.categories.find(c => c.id === editCatBtn.dataset.editCat);
+      if (cat) {
+        appState.managerFormOpen = true;
+        appState.managerEditCatId = cat.id;
+        appState.managerFormName = cat.name;
+        appState.managerFormLiq = cat.liquidity;
+        appState.managerFormColor = cat.color;
+        appState.managerFormError = null;
+        renderManager();
+      }
+      return;
+    }
+
+    const askArchiveBtn = target.closest('[data-ask-archive]');
+    if (askArchiveBtn) {
+      appState.confirmArchiveCatId = askArchiveBtn.dataset.askArchive;
+      renderManager();
+      return;
+    }
+
+    if (target.closest('[data-cancel-archive]')) {
+      appState.confirmArchiveCatId = null;
+      renderManager();
+      return;
+    }
+
+    const confirmArchiveBtn = target.closest('[data-confirm-archive]');
+    if (confirmArchiveBtn) {
+      const cat = appState.categories.find(c => c.id === confirmArchiveBtn.dataset.confirmArchive);
+      if (cat) {
+        cat.archived_at = TODAY;
+        appState.confirmArchiveCatId = null;
+        showToast(`${cat.name} archived`);
+        renderManager();
+      }
+      return;
+    }
+
+    const unarchiveBtn = target.closest('[data-unarchive-cat]');
+    if (unarchiveBtn) {
+      const cat = appState.categories.find(c => c.id === unarchiveBtn.dataset.unarchiveCat);
+      if (cat) {
+        // Block unarchiving if duplicate active name exists
+        const conflict = appState.categories.some(
+          c => !c.archived_at && c.id !== cat.id && c.name.trim().toLowerCase() === cat.name.trim().toLowerCase()
+        );
+        if (conflict) {
+          showToast('Active category with this name already exists');
+          return;
+        }
+        cat.archived_at = null;
+        showToast(`${cat.name} restored`);
+        renderManager();
+      }
+      return;
+    }
+
+    // Check-In Sheet controls
+    if (target.closest('#btnCloseSheet') || target.id === 'checkinOverlay') {
+      appState.sheet.open = false;
+      renderSheet();
+      return;
+    }
+
+    if (target.closest('#btnKeyClear')) {
+      appState.sheet.expr = '';
+      renderSheet();
+      return;
+    }
+
+    if (target.closest('#btnKeyEquals')) {
+      const res = evaluateMath(appState.sheet.expr);
+      if (res.valid) {
+        appState.sheet.expr = String(res.value);
+        renderSheet();
+      }
+      return;
+    }
+
+    if (target.closest('#btnResetToday')) {
+      appState.sheet.entryDate = TODAY;
+      renderSheet();
+      return;
+    }
+
+    const keyBtn = target.closest('[data-key]');
+    if (keyBtn) {
+      const k = keyBtn.dataset.key;
+      if (k === '⌫') {
+        appState.sheet.expr = appState.sheet.expr.slice(0, -1);
+      } else {
+        appState.sheet.expr += k;
+      }
+      renderSheet();
+      return;
+    }
+
+    if (target.closest('#btnSaveValuation')) {
+      const res = evaluateMath(appState.sheet.expr);
+      if (!res.valid || !appState.sheet.entryDate || appState.sheet.entryDate > TODAY) return;
+
+      if (appState.sheet.editEntryId) {
+        const existing = appState.entries.find(x => x.id === appState.sheet.editEntryId);
+        if (existing) {
+          existing.amount = res.value;
+          existing.entry_date = appState.sheet.entryDate;
+        }
+        showToast(`Updated · ${formatINR(res.value)}`);
+      } else {
+        const nowTime = new Date().toTimeString().slice(0, 8);
+        appState.entries.push({
+          id: 'e-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          category_id: appState.sheet.catId,
+          amount: res.value,
+          entry_date: appState.sheet.entryDate,
+          created_at: `${appState.sheet.entryDate}T${nowTime}`
+        });
+        showToast(`Saved · ${formatINR(res.value)}`);
+      }
+
+      appState.sheet.open = false;
+      appState.pulseWorth = true;
+      render();
+      return;
+    }
+  });
+
+  // Form submit & date/text inputs
+  document.addEventListener('submit', e => {
+    if (e.target && e.target.id === 'categoryForm') {
+      e.preventDefault();
+      const input = document.getElementById('catNameInput');
+      const name = (input ? input.value : appState.managerFormName).trim();
+      if (!name) {
+        appState.managerFormError = 'Category name is required';
+        renderManager();
+        return;
+      }
+      const duplicate = appState.categories.some(
+        c => !c.archived_at && c.id !== appState.managerEditCatId && c.name.trim().toLowerCase() === name.toLowerCase()
+      );
+      if (duplicate) {
+        appState.managerFormError = 'An active category with this name already exists';
+        appState.managerFormName = name;
+        renderManager();
+        return;
+      }
+
+      if (appState.managerEditCatId) {
+        const cat = appState.categories.find(c => c.id === appState.managerEditCatId);
+        if (cat) {
+          cat.name = name;
+          cat.liquidity = appState.managerFormLiq;
+          cat.color = appState.managerFormColor;
+        }
+        showToast(`Updated ${name}`);
+      } else {
+        appState.categories.push({
+          id: 'cat-' + Date.now(),
+          name,
+          liquidity: appState.managerFormLiq,
+          color: appState.managerFormColor,
+          archived_at: null
+        });
+        showToast(`Added ${name}`);
+      }
+
+      appState.managerFormOpen = false;
+      appState.managerFormError = null;
+      renderManager();
+    }
+  });
+
+  document.addEventListener('input', e => {
+    if (e.target && e.target.id === 'catNameInput') {
+      appState.managerFormName = e.target.value;
+    }
+  });
+
+  document.addEventListener('change', e => {
+    if (e.target && e.target.id === 'sheetDateInput') {
+      appState.sheet.entryDate = e.target.value;
+      renderSheet();
+    }
+  });
+
+  // Keyboard support for open Check-In Sheet
+  document.addEventListener('keydown', e => {
+    if (!appState.sheet.open) return;
+    if (e.target && e.target.tagName === 'INPUT') return;
+
+    if (e.key === 'Escape') {
+      appState.sheet.open = false;
+      renderSheet();
+    } else if (/^[0-9.+\-*/]$/.test(e.key)) {
+      appState.sheet.expr += e.key;
+      renderSheet();
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      appState.sheet.expr = appState.sheet.expr.slice(0, -1);
+      renderSheet();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const saveBtn = document.getElementById('btnSaveValuation');
+      if (saveBtn && !saveBtn.disabled) saveBtn.click();
+    }
+  });
+
+  // Sticky header hairline on scroll
+  document.getElementById('appViewport').addEventListener('scroll', e => {
+    document.getElementById('appHeader').classList.toggle('scrolled', e.target.scrollTop > 4);
+  });
+
+  // Initialize default Populated view
+  loadPreset('populated');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+# Agreed Phase 1 story breakdown for epic-fintrack-phase-1 (ordered build sequence)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Starter Portfolio & Dynamic Category Management"
+description = "Bootstraps the offline Flutter workspace, Drift SQLite store, CategoryRepository, and InrFormatter foundation (R3 persistence/formatter), pre-seeding editable INR starter categories on first launch and enabling dynamic creation, editing, archival, and unarchival of Liquid/Locked categories."
+verify = "On fresh launch four starter categories appear formatted in INR; creating, renaming, archiving, and unarchiving custom Liquid/Locked categories persists offline across app restarts."
+covers = ["R1", "R2", "R3"]
+after = []
+hitl = false
+risk = "low"
+refine = true
+references = [
+  "design — _bmad-output/epic-fintrack-phase-1/ux-epic-fintrack-phase-1/DESIGN.md",
+  "design — _bmad-output/epic-fintrack-phase-1/ux-epic-fintrack-phase-1/EXPERIENCE.md#component-patterns",
+  "design — _bmad-output/epic-fintrack-phase-1/ux-epic-fintrack-phase-1/mockups/key-fintrack-flow.html",
+  "architecture — _bmad-output/epic-fintrack-phase-1/arch-epic-fintrack-phase-1/arch-epic-fintrack-phase-1.md (AD-1, AD-2, AD-3, AD-4)"
+]
+
+[[entry]]
+id = 2
+type = "story"
+title = "Home Dashboard & Carry-Forward Net Worth"
+description = "Builds on story 1's Drift store and InrFormatter to render Indian lakh/crore INR totals (R3 display) on the single-hub Home Dashboard, showing Total Net Worth, Liquid vs. Locked split, and active category cards with staleness badges and '+' check-in triggers via PortfolioAggregator."
+verify = "Given staggered, zero-entry, and archived categories in Drift, the Home Dashboard displays accurate Total Net Worth in Indian INR grouping, Liquid/Locked splits, and staleness pills respecting archive cutoffs."
+covers = ["R3", "R4"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+references = [
+  "design — _bmad-output/epic-fintrack-phase-1/ux-epic-fintrack-phase-1/DESIGN.md",
+  "design — _bmad-output/epic-fintrack-phase-1/ux-epic-fintrack-phase-1/EXPERIENCE.md#state-patterns",
+  "design — _bmad-output/epic-fintrack-phase-1/ux-epic-fintrack-phase-1/mockups/key-fintrack-flow.html",
+  "architecture — _bmad-output/epic-fintrack-phase-1/arch-epic-fintrack-phase-1/arch-epic-fintrack-phase-1.md (AD-1, AD-2, AD-3, AD-4)"
+]
+
+[[entry]]
+id = 3
+type = "story"
+title = "Inline + Check-In with Live Delta & Backdating"
+description = "Launches from story 2's category card '+' trigger to provide inline math evaluation rounded to 2 decimals, live delta/% preview, backdatable entry_date, and ValuationRepository writes with haptic feedback that refresh story 2's Dashboard within the under-8s (< 5s target) latency benchmark."
+verify = "Tapping '+' on a category card evaluates inline arithmetic, displays live delta/% preview, rejects invalid/negative/future inputs, preserves same-day timestamps, and saves within the under-8s (< 5s target) timed check-in benchmark."
+covers = ["R5", "R6", "R7"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true
+references = [
+  "design — _bmad-output/epic-fintrack-phase-1/ux-epic-fintrack-phase-1/DESIGN.md",
+  "design — _bmad-output/epic-fintrack-phase-1/ux-epic-fintrack-phase-1/EXPERIENCE.md#key-flows",
+  "design — _bmad-output/epic-fintrack-phase-1/ux-epic-fintrack-phase-1/mockups/key-fintrack-flow.html",
+  "architecture — _bmad-output/epic-fintrack-phase-1/arch-epic-fintrack-phase-1/arch-epic-fintrack-phase-1.md (AD-1, AD-2, AD-3, AD-4, AD-5)"
+]
+
+[[entry]]
+id = 4
+type = "story"
+title = "Actual Valuation Trend Graphs & Category Audit Log"
+description = "Attaches interactive actual-only valuation trend graphs (1M, 3M, 6M, 1Y, All) with scrub tooltips to story 2's Dashboard and Category Detail, enables editing/deleting story 3's timestamped entries, and completes regression tests alongside the user's 4-week dogfooding audit and airplane-mode device checks."
+verify = "Automated regression tests pass for carry-forward, backdating, same-day tie-breaking, archive cutoffs, and INR formatting; editing or deleting entries updates trend curves immediately; iOS/Android airplane-mode checks and 4-week dogfooding audit confirm parity."
+covers = ["R8", "R9", "R10", "R11"]
+after = [3]
+hitl = true
+risk = "medium"
+refine = true
+references = [
+  "design — _bmad-output/epic-fintrack-phase-1/ux-epic-fintrack-phase-1/DESIGN.md",
+  "design — _bmad-output/epic-fintrack-phase-1/ux-epic-fintrack-phase-1/EXPERIENCE.md#key-flows",
+  "design — _bmad-output/epic-fintrack-phase-1/ux-epic-fintrack-phase-1/EXPERIENCE.md#state-patterns",
+  "design — _bmad-output/epic-fintrack-phase-1/ux-epic-fintrack-phase-1/mockups/key-fintrack-flow.html",
+  "architecture — _bmad-output/epic-fintrack-phase-1/arch-epic-fintrack-phase-1/arch-epic-fintrack-phase-1.md (AD-1, AD-2, AD-3, AD-4, AD-5)"
+]

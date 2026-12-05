@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTrack Phase 1 — Epic Technical Design</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-code: #eef2f6;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #0f766e;
+      --accent-hover: #0d9488;
+      --accent-soft: #ccfbf1;
+      --accent-border: #99f6e4;
+      --accent-text: #115e59;
+      --locked: #4338ca;
+      --locked-soft: #e0e7ff;
+      --locked-border: #c7d2fe;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --amber-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --svg-bg: #ffffff;
+      --svg-card: #f8fafc;
+      --svg-header: #f1f5f9;
+      --svg-grid: #e2e8f0;
+      --svg-pill: #ffffff;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-subtle: #1e293b;
+      --bg-code: #162032;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-soft: rgba(20, 184, 166, 0.16);
+      --accent-border: rgba(45, 212, 191, 0.35);
+      --accent-text: #5eead4;
+      --locked: #a5b4fc;
+      --locked-soft: rgba(99, 102, 241, 0.18);
+      --locked-border: rgba(165, 180, 252, 0.35);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --amber-border: rgba(251, 191, 36, 0.35);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+      --svg-bg: #0f172a;
+      --svg-card: #111827;
+      --svg-header: #1e293b;
+      --svg-grid: #1f2937;
+      --svg-pill: #0f172a;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      padding: 0.12em 0.38em;
+      border-radius: 5px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    /* Mobile top bar */
+    .mobile-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mobile-bar-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--accent);
+    }
+
+    .btn-accent {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent-border);
+    }
+
+    /* Layout shell */
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 288px minmax(0, 1fr);
+      gap: 28px;
+      padding: 24px 24px 64px;
+      align-items: start;
+    }
+
+    /* Sticky sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      scrollbar-width: thin;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .doc-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .sidebar-title {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    a.badge:hover {
+      border-color: var(--accent);
+      color: var(--accent-text);
+      text-decoration: none;
+    }
+
+    .badge-adopted {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-text);
+    }
+
+    .badge-locked {
+      background: var(--locked-soft);
+      border-color: var(--locked-border);
+      color: var(--locked);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .toc-group-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 14px 0 6px;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toc-link {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-left: 2px solid transparent;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .toc-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .toc-link.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .anchor-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .anchor-chip {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+    }
+
+    .anchor-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      text-decoration: none;
+    }
+
+    /* Story filter pills */
+    .story-filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .story-pill {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .story-pill:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .story-pill[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .story-pill[aria-pressed="true"] {
+      color: #042f2e;
+    }
+
+    /* Main Content */
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hero {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 4px 0 0;
+      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-kv {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+    }
+
+    .meta-kv-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .meta-kv-val {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .sources-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Sections */
+    .section-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.24rem;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+
+    .anchor-link {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .anchor-link:hover {
+      background: var(--bg-subtle);
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* Target highlight */
+    :target {
+      scroll-margin-top: 78px;
+    }
+
+    .highlight-target:target,
+    .ad-card:target,
+    .oq-card:target,
+    .kr-inv-pill:target,
+    .story-anchor-card:target {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    /* Info lists & grids */
+    .kv-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .kv-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .kv-item strong {
+      color: var(--text);
+    }
+
+    .kr-inv-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    .kr-inv-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      font-size: 0.8rem;
+    }
+
+    .kr-inv-pill code {
+      font-weight: 700;
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-text);
+    }
+
+    /* Story Seam Filter Banner & Cards */
+    .filter-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .filter-summary {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin: 0 0 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .story-anchors-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .story-anchor-card {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .story-anchor-card:hover {
+      border-color: var(--accent);
+    }
+
+    .story-anchor-card.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .story-anchor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+    }
+
+    .story-anchor-meta {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Responsive tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    thead th {
+      background: var(--bg-subtle);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr {
+      transition: opacity 0.18s ease, background 0.18s ease;
+    }
+
+    tbody tr.is-dimmed,
+    .ad-card.is-dimmed,
+    .story-anchor-card.is-dimmed {
+      opacity: 0.34;
+    }
+
+    tbody tr.is-highlighted {
+      background: var(--accent-soft);
+    }
+
+    .consumer-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 110px;
+    }
+
+    /* Diagrams */
+    .diagram-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--svg-bg);
+      padding: 14px;
+      margin: 14px 0 18px;
+      overflow-x: auto;
+    }
+
+    .diagram-caption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .diagram-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+      font-family: var(--font-sans);
+    }
+
+    .svg-mono {
+      font-family: var(--font-mono);
+    }
+
+    .schema-tables-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .callout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .callout-box {
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 0.88rem;
+    }
+
+    .callout-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+    }
+
+    .callout-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .callout-box li + li {
+      margin-top: 6px;
+    }
+
+    /* Algorithm steps */
+    .algo-heading {
+      margin: 22px 0 10px;
+      font-size: 1.04rem;
+    }
+
+    .algo-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .algo-list > li {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .algo-list ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .algo-list ul li + li {
+      margin-top: 4px;
+    }
+
+    /* AD Cards */
+    .ad-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ad-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      padding: 16px 18px;
+      transition: opacity 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .ad-card.is-highlighted {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-border);
+    }
+
+    .ad-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .ad-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ad-id {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .ad-id {
+      color: #042f2e;
+    }
+
+    .ad-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .ad-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .ad-field {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+    }
+
+    .ad-field-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    /* Open Question card */
+    .oq-card {
+      border: 1px solid var(--amber-border);
+      background: var(--amber-soft);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .oq-card strong {
+      color: var(--text);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 1023px) {
+      .mobile-bar {
+        display: flex;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 14px 14px 48px;
+        gap: 16px;
+      }
+
+      .sidebar {
+        display: none;
+        position: static;
+        max-height: none;
+      }
+
+      .sidebar.is-open {
+        display: block;
+      }
+
+      .hero,
+      .section-card {
+        padding: 18px 16px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .hero h1 {
+        font-size: 1.32rem;
+      }
+
+      .section-header h2 {
+        font-size: 1.1rem;
+      }
+
+      th, td {
+        padding: 9px 10px;
+        font-size: 0.82rem;
+      }
+    }
+
+    @media print {
+      .mobile-bar,
+      .sidebar,
+      .filter-toolbar {
+        display: none !important;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 0;
+      }
+
+      .section-card,
+      .hero {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="mobile-bar" aria-label="Mobile navigation bar">
+    <span class="mobile-bar-title">FinTrack Phase 1 — Tech Design</span>
+    <div class="mobile-bar-actions">
+      <button type="button" class="btn" id="mobileTocBtn" aria-expanded="false" aria-controls="sidebarNav">TOC &amp; Filters</button>
+      <button type="button" class="btn" id="mobileThemeBtn" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebarNav" aria-label="Document navigation">
+      <div class="sidebar-header">
+        <div>
+          <div class="doc-kicker">Epic Technical Design</div>
+          <h2 class="sidebar-title">FinTrack Phase 1</h2>
+          <div class="meta-row">
+            <span class="badge badge-adopted">status: final</span>
+            <span class="badge">v1.0.0</span>
+          </div>
+        </div>
+        <button type="button" class="btn" id="desktopThemeBtn" aria-label="Toggle color theme">Dark</button>
+      </div>
+
+      <div class="toc-group-label">Story Seam Filter</div>
+      <div class="story-filter-group" role="group" aria-label="Sidebar story seam filter">
+        <button type="button" class="story-pill" data-story-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="story-pill" data-story-filter="S1" aria-pressed="false">S1</button>
+        <button type="button" class="story-pill" data-story-filter="S2" aria-pressed="false">S2</button>
+        <button type="button" class="story-pill" data-story-filter="S3" aria-pressed="false">S3</button>
+        <button type="button" class="story-pill" data-story-filter="S4" aria-pressed="false">S4</button>
+      </div>
+
+      <div class="toc-group-label">Sections</div>
+      <nav aria-label="Table of Contents">
+        <ul class="toc-list">
+          <li><a class="toc-link" href="#context-and-inherited-spine">1. Context and inherited spine</a></li>
+          <li><a class="toc-link" href="#codebase-grounding">2. Codebase grounding</a></li>
+          <li><a class="toc-link" href="#story-seam-contracts">3. Story seam contracts</a></li>
+          <li><a class="toc-link" href="#data-schema-and-migrations">4. Data schema and migrations</a></li>
+          <li><a class="toc-link" href="#component-and-state-flows">5. Component and state flows</a></li>
+          <li><a class="toc-link" href="#invariants-and-decisions">6. Invariants and decisions</a></li>
+          <li><a class="toc-link" href="#stack">7. Stack</a></li>
+          <li><a class="toc-link" href="#spine-impact-and-deferred">8. Spine impact and deferred</a></li>
+          <li><a class="toc-link" href="#open-questions">9. Open questions</a></li>
+        </ul>
+      </nav>
+
+      <div class="toc-group-label">Decisions (AD-1–AD-5)</div>
+      <div class="anchor-grid">
+        <a class="anchor-chip" href="#AD-1">AD-1</a>
+        <a class="anchor-chip" href="#AD-2">AD-2</a>
+        <a class="anchor-chip" href="#AD-3">AD-3</a>
+        <a class="anchor-chip" href="#AD-4">AD-4</a>
+        <a class="anchor-chip" href="#AD-5">AD-5</a>
+      </div>
+
+      <div class="toc-group-label">KRs &amp; Invariants</div>
+      <div class="anchor-grid">
+        <a class="anchor-chip" href="#KR-1">KR-1</a>
+        <a class="anchor-chip" href="#KR-2">KR-2</a>
+        <a class="anchor-chip" href="#INV-1">INV-1</a>
+        <a class="anchor-chip" href="#INV-2">INV-2</a>
+        <a class="anchor-chip" href="#INV-3">INV-3</a>
+        <a class="anchor-chip" href="#INV-4">INV-4</a>
+      </div>
+
+      <div class="toc-group-label">Stories &amp; Open</div>
+      <div class="anchor-grid">
+        <a class="anchor-chip" href="#S1">S1</a>
+        <a class="anchor-chip" href="#S2">S2</a>
+        <a class="anchor-chip" href="#S3">S3</a>
+        <a class="anchor-chip" href="#S4">S4</a>
+        <a class="anchor-chip" href="#OQ-2">OQ-2</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Document Header -->
+      <section class="hero" aria-label="Document header">
+        <div class="hero-top">
+          <div>
+            <div class="doc-kicker">template: arch-epic · Epic Technical Design</div>
+            <h1>FinTrack Phase 1 — Epic Technical Design</h1>
+          </div>
+          <div class="meta-row">
+            <span class="badge badge-adopted">status: final</span>
+            <span class="badge">version: 1.0.0</span>
+          </div>
+        </div>
+
+        <div class="hero-meta-grid">
+          <div class="meta-kv">
+            <div class="meta-kv-label">Created / Updated</div>
+            <div class="meta-kv-val">2026-12-02 / 2026-12-02</div>
+          </div>
+          <div class="meta-kv">
+            <div class="meta-kv-label">Target Platform</div>
+            <div class="meta-kv-val">Flutter Mobile (iOS &amp; Android)</div>
+          </div>
+          <div class="meta-kv">
+            <div class="meta-kv-label">Posture</div>
+            <div class="meta-kv-val">Standalone · 100% Offline SQLite</div>
+          </div>
+          <div class="meta-kv">
+            <div class="meta-kv-label">Schema Version</div>
+            <div class="meta-kv-val"><code>schemaVersion = 1</code> (2 tables)</div>
+          </div>
+        </div>
+
+        <div class="sources-bar">
+          <strong>Sources:</strong>
+          <a class="badge" href="../epic-fintrack-phase-1.md">epic-fintrack-phase-1.md</a>
+          <a class="badge" href="../prd-epic-fintrack-phase-1/prd-epic-fintrack-phase-1.md">prd-epic-fintrack-phase-1.md</a>
+          <a class="badge" href="../ux-epic-fintrack-phase-1/EXPERIENCE.md">EXPERIENCE.md</a>
+          <a class="badge" href="../ux-epic-fintrack-phase-1/DESIGN.md">DESIGN.md</a>
+        </div>
+      </section>
+
+      <!-- 1. Context and inherited spine -->
+      <section class="section-card" id="context-and-inherited-spine">
+        <div class="section-header">
+          <h2><span class="section-num">01</span> Context and inherited spine</h2>
+          <a class="anchor-link" href="#context-and-inherited-spine" aria-label="Permalink to Context and inherited spine">#context-and-inherited-spine</a>
+        </div>
+        <ul class="kv-list">
+          <li class="kv-item">
+            <strong>Epic Spec:</strong> <a href="../epic-fintrack-phase-1.md"><code>epic-fintrack-phase-1.md</code></a> (<code>R1</code>–<code>R11</code>, <code>C1</code>–<code>C5</code>)
+          </li>
+          <li class="kv-item">
+            <strong>Epic PRD:</strong> <a href="../prd-epic-fintrack-phase-1/prd-epic-fintrack-phase-1.md"><code>prd-epic-fintrack-phase-1.md</code></a> (<code>KR-1</code>: <code>&lt; 8s</code> Good / <code>&lt; 5s</code> Excellent check-in latency; <code>KR-2</code>: 4+ weeks zero-spreadsheet habit + zero data-loss/crash on iOS &amp; Android; <code>INV-1</code>–<code>INV-4</code>)
+          </li>
+          <li class="kv-item">
+            <strong>UX Contracts:</strong> <a href="../ux-epic-fintrack-phase-1/EXPERIENCE.md"><code>EXPERIENCE.md</code></a> and <a href="../ux-epic-fintrack-phase-1/DESIGN.md"><code>DESIGN.md</code></a>
+          </li>
+          <li class="kv-item">
+            <strong>Inherited Spine:</strong> None (standalone epic). Inline paradigm: single-process offline-first Flutter mobile app (iOS &amp; Android), local SQLite persistence via Drift (<code>C1</code> / <code>INV-1</code>), reactive Riverpod state, zero network calls or analytics telemetry.
+          </li>
+        </ul>
+
+        <div class="kr-inv-bar" aria-label="Key Results and Invariants Anchors">
+          <div class="kr-inv-pill" id="KR-1"><code>KR-1</code> <span><code>&lt; 8s</code> Good / <code>&lt; 5s</code> Excellent check-in latency</span></div>
+          <div class="kr-inv-pill" id="KR-2"><code>KR-2</code> <span>4+ weeks zero-spreadsheet habit + zero data-loss/crash on iOS &amp; Android</span></div>
+          <div class="kr-inv-pill" id="INV-1"><code>INV-1</code> <span>100% offline on-device storage (<code>C1</code>)</span></div>
+          <div class="kr-inv-pill" id="INV-2"><code>INV-2</code> <span>PRD invariant (<code>INV-1</code>–<code>INV-4</code>)</span></div>
+          <div class="kr-inv-pill" id="INV-3"><code>INV-3</code> <span>Archive cutoff rule on date <code>t</code></span></div>
+          <div class="kr-inv-pill" id="INV-4"><code>INV-4</code> <span>Migration-safe preserved history</span></div>
+        </div>
+      </section>
+
+      <!-- 2. Codebase grounding -->
+      <section class="section-card" id="codebase-grounding">
+        <div class="section-header">
+          <h2><span class="section-num">02</span> Codebase grounding</h2>
+          <a class="anchor-link" href="#codebase-grounding" aria-label="Permalink to Codebase grounding">#codebase-grounding</a>
+        </div>
+        <ul class="kv-list">
+          <li class="kv-item">
+            <strong>Current Repo State:</strong> Greenfield directory (<code>c:\Codebase\Flutter\fintrack</code>) with BMAD artifacts under <code>_bmad-output/</code> and local <code>flutter.bat</code> / <code>dart.bat</code> launchers; no <code>pubspec.yaml</code>, <code>lib/</code>, or <code>test/</code> files exist yet.
+          </li>
+          <li class="kv-item">
+            <strong>Bootstrap:</strong> <a href="#S1"><code>S1</code></a> initializes the Flutter workspace (<code>flutter create</code>), wires the Drift database and Riverpod root scope, and establishes the deterministic domain/repository unit test baseline.
+          </li>
+        </ul>
+      </section>
+
+      <!-- 3. Story seam contracts -->
+      <section class="section-card" id="story-seam-contracts">
+        <div class="section-header">
+          <h2><span class="section-num">03</span> Story seam contracts</h2>
+          <a class="anchor-link" href="#story-seam-contracts" aria-label="Permalink to Story seam contracts">#story-seam-contracts</a>
+        </div>
+        <p style="margin-top:0;color:var(--text-secondary);">
+          Multiple stories (<code>S1</code>–<code>S4</code>) share these domain interfaces so UI and persistence evolve without incompatible assumptions. Use the Story Seam filter below to inspect which contracts and <code>AD-n</code> rules bind each story.
+        </p>
+
+        <div class="filter-toolbar" aria-label="Story Seam Filter Controls">
+          <span style="font-size:0.82rem;font-weight:700;color:var(--text-secondary);">Filter by Story Seam:</span>
+          <div class="story-filter-group" role="group" aria-label="Story seam filter">
+            <button type="button" class="story-pill" data-story-filter="all" aria-pressed="true">All Stories</button>
+            <button type="button" class="story-pill" data-story-filter="S1" aria-pressed="false">S1</button>
+            <button type="button" class="story-pill" data-story-filter="S2" aria-pressed="false">S2</button>
+            <button type="button" class="story-pill" data-story-filter="S3" aria-pressed="false">S3</button>
+            <button type="button" class="story-pill" data-story-filter="S4" aria-pressed="false">S4</button>
+          </div>
+        </div>
+
+        <div class="filter-summary" id="filterSummary" role="status" aria-live="polite">
+          Showing all stories (<code>S1</code>–<code>S4</code>): 5 shared contracts and 5 architectural decisions (<code>AD-1</code>–<code>AD-5</code>).
+        </div>
+
+        <div class="story-anchors-strip">
+          <div class="story-anchor-card" id="S1" data-story-card="S1" tabindex="0" role="button" aria-label="Select Story S1">
+            <div class="story-anchor-head">
+              <span><code>S1</code> Workspace &amp; Categories</span>
+              <a class="anchor-link" href="#S1" onclick="event.stopPropagation();">#S1</a>
+            </div>
+            <div class="story-anchor-meta">Contracts: <code>CategoryRepository</code>, <code>InrFormatter</code> · Binds: <code>AD-1</code>–<code>AD-4</code> · Bootstraps workspace</div>
+          </div>
+          <div class="story-anchor-card" id="S2" data-story-card="S2" tabindex="0" role="button" aria-label="Select Story S2">
+            <div class="story-anchor-head">
+              <span><code>S2</code> Dashboard &amp; Portfolio</span>
+              <a class="anchor-link" href="#S2" onclick="event.stopPropagation();">#S2</a>
+            </div>
+            <div class="story-anchor-meta">Contracts: <code>CategoryRepository</code>, <code>ValuationRepository</code>, <code>PortfolioAggregator</code>, <code>InrFormatter</code> · Binds: <code>AD-1</code>–<code>AD-4</code></div>
+          </div>
+          <div class="story-anchor-card" id="S3" data-story-card="S3" tabindex="0" role="button" aria-label="Select Story S3">
+            <div class="story-anchor-head">
+              <span><code>S3</code> Check-In &amp; Calculator</span>
+              <a class="anchor-link" href="#S3" onclick="event.stopPropagation();">#S3</a>
+            </div>
+            <div class="story-anchor-meta">Contracts: <code>ValuationRepository</code>, <code>PortfolioAggregator</code>, <code>ExpressionEvaluator</code>, <code>InrFormatter</code> · Binds: <code>AD-1</code>–<code>AD-5</code></div>
+          </div>
+          <div class="story-anchor-card" id="S4" data-story-card="S4" tabindex="0" role="button" aria-label="Select Story S4">
+            <div class="story-anchor-head">
+              <span><code>S4</code> Charts &amp; Category Detail</span>
+              <a class="anchor-link" href="#S4" onclick="event.stopPropagation();">#S4</a>
+            </div>
+            <div class="story-anchor-meta">Contracts: <code>ValuationRepository</code>, <code>PortfolioAggregator</code>, <code>InrFormatter</code> · Binds: <code>AD-1</code>–<code>AD-5</code></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Contract</th>
+                <th>Consumers</th>
+                <th>Responsibility &amp; Boundary</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-stories="S1 S2">
+                <td><strong><code>CategoryRepository</code></strong></td>
+                <td>
+                  <div class="consumer-badges">
+                    <a class="badge" href="#S1">S1</a>
+                    <a class="badge" href="#S2">S2</a>
+                  </div>
+                </td>
+                <td>Reactive streams (<code>watchActiveCategories()</code>, <code>watchArchivedCategories()</code>) plus <code>createCategory</code>, <code>updateCategory</code>, <code>archiveCategory(id, archiveDate)</code>, <code>unarchiveCategory(id)</code>; enforces case-insensitive active name uniqueness (<code>C5</code>).</td>
+              </tr>
+              <tr data-stories="S2 S3 S4">
+                <td><strong><code>ValuationRepository</code></strong></td>
+                <td>
+                  <div class="consumer-badges">
+                    <a class="badge" href="#S2">S2</a>
+                    <a class="badge" href="#S3">S3</a>
+                    <a class="badge" href="#S4">S4</a>
+                  </div>
+                </td>
+                <td>Reactive streams (<code>watchAllEntries()</code>, <code>watchEntriesForCategory(id)</code>) plus <code>addEntry(categoryId, amount, entryDate)</code>, <code>updateEntry(id, amount, entryDate)</code>, <code>deleteEntry(id)</code>; rounds <code>amount</code> to 2 decimals (<a href="#AD-2"><code>AD-2</code></a>) and normalizes <code>entryDate</code> to <code>YYYY-MM-DD</code> (<a href="#AD-4"><code>AD-4</code></a>).</td>
+              </tr>
+              <tr data-stories="S2 S3 S4">
+                <td><strong><code>PortfolioAggregator</code></strong></td>
+                <td>
+                  <div class="consumer-badges">
+                    <a class="badge" href="#S2">S2</a>
+                    <a class="badge" href="#S3">S3</a>
+                    <a class="badge" href="#S4">S4</a>
+                  </div>
+                </td>
+                <td>Pure Dart stateless domain engine computing <code>DashboardSnapshot</code> (Total Worth, Liquid/Locked split, per-category latest &amp; staleness), <code>List&lt;TrendPoint&gt;</code> for portfolio/category across <code>1M</code>/<code>3M</code>/<code>6M</code>/<code>1Y</code>/<code>All</code>, and <code>DeltaPreview</code> against the chronologically preceding valuation.</td>
+              </tr>
+              <tr data-stories="S3">
+                <td><strong><code>ExpressionEvaluator</code></strong></td>
+                <td>
+                  <div class="consumer-badges">
+                    <a class="badge" href="#S3">S3</a>
+                  </div>
+                </td>
+                <td>Pure Dart deterministic parser for <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> returning <code>EvalValid(double rounded2)</code> or <code>EvalError(empty | malformed | divisionByZero | negative)</code>.</td>
+              </tr>
+              <tr data-stories="S1 S2 S3 S4">
+                <td><strong><code>InrFormatter</code></strong></td>
+                <td>
+                  <div class="consumer-badges">
+                    <a class="badge" href="#S1">S1</a>
+                    <a class="badge" href="#S2">S2</a>
+                    <a class="badge" href="#S3">S3</a>
+                    <a class="badge" href="#S4">S4</a>
+                  </div>
+                </td>
+                <td>Locale <code>en_IN</code> formatting helper producing Indian lakh/crore grouping (<code>₹12,50,000</code> or <code>₹12,50,000.50</code> up to 2 decimal places when fractional paise are non-zero).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. Data schema and migrations -->
+      <section class="section-card" id="data-schema-and-migrations">
+        <div class="section-header">
+          <h2><span class="section-num">04</span> Data schema and migrations</h2>
+          <a class="anchor-link" href="#data-schema-and-migrations" aria-label="Permalink to Data schema and migrations">#data-schema-and-migrations</a>
+        </div>
+
+        <div class="diagram-card">
+          <div class="diagram-caption">
+            <span>Entity-Relationship Schema (<code>schemaVersion = 1</code>)</span>
+            <span><code>CATEGORIES</code> 1 — 0..* <code>VALUATION_ENTRIES</code></span>
+          </div>
+          <svg class="diagram-svg" viewBox="0 0 900 405" role="img" aria-label="ER Diagram: CATEGORIES one-to-many VALUATION_ENTRIES">
+            <rect x="0" y="0" width="900" height="405" rx="10" fill="var(--svg-bg)" />
+
+            <!-- CATEGORIES Entity -->
+            <g>
+              <rect x="16" y="22" width="372" height="320" rx="10" fill="var(--svg-card)" stroke="var(--border-strong)" stroke-width="1.5" />
+              <path d="M16 32 Q16 22 26 22 L378 22 Q388 22 388 32 L388 64 L16 64 Z" fill="var(--svg-header)" />
+              <line x1="16" y1="64" x2="388" y2="64" stroke="var(--border-strong)" stroke-width="1.2" />
+              <text x="30" y="48" font-size="14" font-weight="700" fill="var(--text)">CATEGORIES</text>
+              <rect x="316" y="32" width="58" height="22" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+              <text x="345" y="47" font-size="11" font-weight="700" text-anchor="middle" fill="var(--accent-text)">1 (parent)</text>
+
+              <!-- Rows: 8 rows x 33px starting y=70 -->
+              <!-- 1: id -->
+              <rect x="28" y="75" width="28" height="19" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+              <text x="42" y="88" class="svg-mono" font-size="10.5" font-weight="700" text-anchor="middle" fill="var(--accent-text)">PK</text>
+              <text x="64" y="88" class="svg-mono" font-size="11.5" fill="var(--text-muted)">int</text>
+              <text x="104" y="88" class="svg-mono" font-size="12" font-weight="700" fill="var(--text)">id</text>
+              <line x1="24" y1="102" x2="380" y2="102" stroke="var(--svg-grid)" stroke-width="1" />
+
+              <!-- 2: name -->
+              <text x="64" y="121" class="svg-mono" font-size="11.5" fill="var(--text-muted)">text</text>
+              <text x="104" y="121" class="svg-mono" font-size="12" font-weight="600" fill="var(--text)">name</text>
+              <text x="374" y="121" class="svg-mono" font-size="10.5" text-anchor="end" fill="var(--text-muted)">CI unique if active</text>
+              <line x1="24" y1="135" x2="380" y2="135" stroke="var(--svg-grid)" stroke-width="1" />
+
+              <!-- 3: liquidity -->
+              <text x="64" y="154" class="svg-mono" font-size="11.5" fill="var(--text-muted)">text</text>
+              <text x="104" y="154" class="svg-mono" font-size="12" font-weight="600" fill="var(--text)">liquidity</text>
+              <text x="374" y="154" class="svg-mono" font-size="10.5" text-anchor="end" fill="var(--accent-text)">liquid | locked</text>
+              <line x1="24" y1="168" x2="380" y2="168" stroke="var(--svg-grid)" stroke-width="1" />
+
+              <!-- 4: icon_key -->
+              <text x="64" y="187" class="svg-mono" font-size="11.5" fill="var(--text-muted)">text</text>
+              <text x="104" y="187" class="svg-mono" font-size="12" font-weight="600" fill="var(--text)">icon_key</text>
+              <text x="374" y="187" class="svg-mono" font-size="10.5" text-anchor="end" fill="var(--text-muted)">nullable</text>
+              <line x1="24" y1="201" x2="380" y2="201" stroke="var(--svg-grid)" stroke-width="1" />
+
+              <!-- 5: color_hex -->
+              <text x="64" y="220" class="svg-mono" font-size="11.5" fill="var(--text-muted)">text</text>
+              <text x="104" y="220" class="svg-mono" font-size="12" font-weight="600" fill="var(--text)">color_hex</text>
+              <text x="374" y="220" class="svg-mono" font-size="10.5" text-anchor="end" fill="var(--text-muted)">nullable</text>
+              <line x1="24" y1="234" x2="380" y2="234" stroke="var(--svg-grid)" stroke-width="1" />
+
+              <!-- 6: archived_date -->
+              <text x="64" y="253" class="svg-mono" font-size="11.5" fill="var(--text-muted)">text</text>
+              <text x="104" y="253" class="svg-mono" font-size="12" font-weight="600" fill="var(--text)">archived_date</text>
+              <text x="374" y="253" class="svg-mono" font-size="10.5" text-anchor="end" fill="var(--amber)">YYYY-MM-DD nullable</text>
+              <line x1="24" y1="267" x2="380" y2="267" stroke="var(--svg-grid)" stroke-width="1" />
+
+              <!-- 7: created_at -->
+              <text x="64" y="286" class="svg-mono" font-size="11.5" fill="var(--text-muted)">int</text>
+              <text x="104" y="286" class="svg-mono" font-size="12" font-weight="600" fill="var(--text)">created_at</text>
+              <text x="374" y="286" class="svg-mono" font-size="10.5" text-anchor="end" fill="var(--text-muted)">UTC epoch ms</text>
+              <line x1="24" y1="300" x2="380" y2="300" stroke="var(--svg-grid)" stroke-width="1" />
+
+              <!-- 8: updated_at -->
+              <text x="64" y="319" class="svg-mono" font-size="11.5" fill="var(--text-muted)">int</text>
+              <text x="104" y="319" class="svg-mono" font-size="12" font-weight="600" fill="var(--text)">updated_at</text>
+              <text x="374" y="319" class="svg-mono" font-size="10.5" text-anchor="end" fill="var(--text-muted)">UTC epoch ms</text>
+            </g>
+
+            <!-- Relationship Connector (1 -- 0..*) -->
+            <g>
+              <line x1="388" y1="138" x2="494" y2="138" stroke="var(--accent)" stroke-width="2" />
+              <!-- One and only one (||) -->
+              <line x1="396" y1="129" x2="396" y2="147" stroke="var(--accent)" stroke-width="2" />
+              <line x1="402" y1="129" x2="402" y2="147" stroke="var(--accent)" stroke-width="2" />
+              <!-- Zero or many (o{) -->
+              <circle cx="471" cy="138" r="5" fill="var(--svg-bg)" stroke="var(--accent)" stroke-width="2" />
+              <line x1="477" y1="138" x2="494" y2="128" stroke="var(--accent)" stroke-width="2" />
+              <line x1="477" y1="138" x2="494" y2="148" stroke="var(--accent)" stroke-width="2" />
+              <rect x="405" y="109" width="72" height="20" rx="6" fill="var(--svg-pill)" stroke="var(--border)" />
+              <text x="441" y="123" font-size="11" font-weight="600" text-anchor="middle" fill="var(--text)">has entries</text>
+              <text x="441" y="159" class="svg-mono" font-size="10.5" text-anchor="middle" fill="var(--text-muted)">1 : 0..*</text>
+            </g>
+
+            <!-- VALUATION_ENTRIES Entity -->
+            <g>
+              <rect x="494" y="22" width="390" height="254" rx="10" fill="var(--svg-card)" stroke="var(--border-strong)" stroke-width="1.5" />
+              <path d="M494 32 Q494 22 504 22 L874 22 Q884 22 884 32 L884 64 L494 64 Z" fill="var(--svg-header)" />
+              <line x1="494" y1="64" x2="884" y2="64" stroke="var(--border-strong)" stroke-width="1.2" />
+              <text x="508" y="48" font-size="14" font-weight="700" fill="var(--text)">VALUATION_ENTRIES</text>
+              <rect x="814" y="32" width="56" height="22" rx="6" fill="var(--locked-soft)" stroke="var(--locked-border)" />
+              <text x="842" y="47" font-size="11" font-weight="700" text-anchor="middle" fill="var(--locked)">0..* (many)</text>
+
+              <!-- 1: id -->
+              <rect x="506" y="75" width="28" height="19" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+              <text x="520" y="88" class="svg-mono" font-size="10.5" font-weight="700" text-anchor="middle" fill="var(--accent-text)">PK</text>
+              <text x="542" y="88" class="svg-mono" font-size="11.5" fill="var(--text-muted)">int</text>
+              <text x="582" y="88" class="svg-mono" font-size="12" font-weight="700" fill="var(--text)">id</text>
+              <line x1="502" y1="102" x2="876" y2="102" stroke="var(--svg-grid)" stroke-width="1" />
+
+              <!-- 2: category_id -->
+              <rect x="506" y="108" width="28" height="19" rx="4" fill="var(--locked-soft)" stroke="var(--locked-border)" />
+              <text x="520" y="121" class="svg-mono" font-size="10.5" font-weight="700" text-anchor="middle" fill="var(--locked)">FK</text>
+              <text x="542" y="121" class="svg-mono" font-size="11.5" fill="var(--text-muted)">int</text>
+              <text x="582" y="121" class="svg-mono" font-size="12" font-weight="700" fill="var(--text)">category_id</text>
+              <text x="870" y="121" class="svg-mono" font-size="10.5" text-anchor="end" fill="var(--locked)">-> categories.id</text>
+              <line x1="502" y1="135" x2="876" y2="135" stroke="var(--svg-grid)" stroke-width="1" />
+
+              <!-- 3: amount -->
+              <text x="542" y="154" class="svg-mono" font-size="11.5" fill="var(--text-muted)">real</text>
+              <text x="582" y="154" class="svg-mono" font-size="12" font-weight="600" fill="var(--text)">amount</text>
+              <text x="870" y="154" class="svg-mono" font-size="10.5" text-anchor="end" fill="var(--accent-text)">double &gt;= 0.0 (2dp rounded)</text>
+              <line x1="502" y1="168" x2="876" y2="168" stroke="var(--svg-grid)" stroke-width="1" />
+
+              <!-- 4: entry_date -->
+              <text x="542" y="187" class="svg-mono" font-size="11.5" fill="var(--text-muted)">text</text>
+              <text x="582" y="187" class="svg-mono" font-size="12" font-weight="600" fill="var(--text)">entry_date</text>
+              <text x="870" y="187" class="svg-mono" font-size="10.5" text-anchor="end" fill="var(--text-muted)">YYYY-MM-DD</text>
+              <line x1="502" y1="201" x2="876" y2="201" stroke="var(--svg-grid)" stroke-width="1" />
+
+              <!-- 5: created_at -->
+              <text x="542" y="220" class="svg-mono" font-size="11.5" fill="var(--text-muted)">int</text>
+              <text x="582" y="220" class="svg-mono" font-size="12" font-weight="600" fill="var(--text)">created_at</text>
+              <text x="870" y="220" class="svg-mono" font-size="10.5" text-anchor="end" fill="var(--text-muted)">UTC epoch ms tie-breaker</text>
+              <line x1="502" y1="234" x2="876" y2="234" stroke="var(--svg-grid)" stroke-width="1" />
+
+              <!-- 6: updated_at -->
+              <text x="542" y="253" class="svg-mono" font-size="11.5" fill="var(--text-muted)">int</text>
+              <text x="582" y="253" class="svg-mono" font-size="12" font-weight="600" fill="var(--text)">updated_at</text>
+              <text x="870" y="253" class="svg-mono" font-size="10.5" text-anchor="end" fill="var(--text-muted)">UTC epoch ms</text>
+            </g>
+
+            <!-- Index Callouts -->
+            <g>
+              <rect x="494" y="294" width="390" height="48" rx="8" fill="var(--svg-card)" stroke="var(--border)" />
+              <text x="508" y="313" font-size="11" font-weight="700" fill="var(--text-secondary)">Composite Index (Carry-Forward &amp; Audit Logs)</text>
+              <text x="508" y="331" class="svg-mono" font-size="10.5" fill="var(--accent-text)">idx_entries_cat_date_created (category_id, entry_date, created_at)</text>
+            </g>
+
+            <g>
+              <rect x="16" y="354" width="868" height="36" rx="8" fill="var(--svg-card)" stroke="var(--border)" />
+              <text x="30" y="376" class="svg-mono" font-size="11" fill="var(--text-secondary)">
+                Active Uniqueness: <tspan font-weight="700" fill="var(--accent-text)">CREATE UNIQUE INDEX idx_active_category_name_ci ON categories(LOWER(name)) WHERE archived_date IS NULL</tspan>
+              </text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="callout-grid">
+          <div class="callout-box">
+            <h3>Starter Seed (<code>schemaVersion = 1</code>)</h3>
+            <p style="margin:0;">
+              Inside <code>MigrationStrategy.onCreate</code>, execute an atomic seed transaction inserting <code>Fixed Deposit</code> (<code>liquid</code>), <code>Stock</code> (<code>liquid</code>), <code>Mutual Fund</code> (<code>liquid</code>), and <code>PPF</code> (<code>locked</code>) when <code>categories</code> is empty (<code>FR-1</code>).
+            </p>
+          </div>
+          <div class="callout-box">
+            <h3>Migration Safety</h3>
+            <p style="margin:0;">
+              <code>schemaVersion = 1</code> ships with Drift <code>MigrationStrategy</code>; Phase 2 tables (e.g., <code>goals</code>) add cleanly in <code>schemaVersion = 2</code> without altering existing <code>valuation_entries</code> rows (<a href="#INV-4"><code>INV-4</code></a>).
+            </p>
+          </div>
+        </div>
+
+        <div class="callout-box" style="margin-top:12px;">
+          <h3>Constraints &amp; Indexes</h3>
+          <ul>
+            <li><code>liquidity</code> constrained to <code>'liquid' | 'locked'</code>.</li>
+            <li><code>amount</code> constrained to <code>&gt;= 0.0</code> (<code>₹0</code> permitted, negative blocked).</li>
+            <li>Composite index <code>idx_entries_cat_date_created</code> on <code>(category_id, entry_date, created_at)</code> for fast chronological carry-forward scans and Category Detail audit logs.</li>
+            <li>Active category uniqueness: partial unique index <code>CREATE UNIQUE INDEX idx_active_category_name_ci ON categories(LOWER(name)) WHERE archived_date IS NULL</code> enforcing case-insensitive uniqueness while allowing archived categories to share historical names if recreated.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 5. Component and state flows -->
+      <section class="section-card" id="component-and-state-flows">
+        <div class="section-header">
+          <h2><span class="section-num">05</span> Component and state flows</h2>
+          <a class="anchor-link" href="#component-and-state-flows" aria-label="Permalink to Component and state flows">#component-and-state-flows</a>
+        </div>
+
+        <!-- Sequence Flow SVG -->
+        <div class="diagram-card">
+          <div class="diagram-caption">
+            <span>Reactive Check-In &amp; UI Update Sequence Flow</span>
+            <span>Drift <code>watch()</code> -&gt; Riverpod -&gt; <code>PortfolioAggregator</code> -&gt; UI</span>
+          </div>
+          <svg class="diagram-svg" viewBox="0 0 960 495" role="img" aria-label="Sequence Diagram: User check-in through ExpressionEvaluator, ValuationRepository, Drift SQLite, Riverpod + PortfolioAggregator, to Dashboard / Graph">
+            <defs>
+              <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+              </marker>
+              <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--locked)" />
+              </marker>
+            </defs>
+
+            <rect x="0" y="0" width="960" height="495" rx="10" fill="var(--svg-bg)" />
+
+            <!-- Lifelines -->
+            <g stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="5 5">
+              <line x1="80" y1="64" x2="80" y2="438" />
+              <line x1="240" y1="64" x2="240" y2="438" />
+              <line x1="410" y1="64" x2="410" y2="438" />
+              <line x1="564" y1="64" x2="564" y2="438" />
+              <line x1="724" y1="64" x2="724" y2="438" />
+              <line x1="884" y1="64" x2="884" y2="438" />
+            </g>
+
+            <!-- Top Participant Boxes -->
+            <g font-size="12" font-weight="700" text-anchor="middle">
+              <rect x="16" y="16" width="128" height="46" rx="8" fill="var(--svg-header)" stroke="var(--border-strong)" />
+              <text x="80" y="43" fill="var(--text)">User (+ Sheet)</text>
+
+              <rect x="164" y="16" width="152" height="46" rx="8" fill="var(--svg-header)" stroke="var(--border-strong)" />
+              <text x="240" y="43" fill="var(--text)">ExpressionEvaluator</text>
+
+              <rect x="334" y="16" width="152" height="46" rx="8" fill="var(--svg-header)" stroke="var(--border-strong)" />
+              <text x="410" y="43" fill="var(--text)">ValuationRepository</text>
+
+              <rect x="506" y="16" width="116" height="46" rx="8" fill="var(--svg-header)" stroke="var(--border-strong)" />
+              <text x="564" y="43" fill="var(--text)">Drift SQLite</text>
+
+              <rect x="640" y="16" width="168" height="46" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+              <text x="724" y="35" fill="var(--accent-text)">Riverpod +</text>
+              <text x="724" y="51" fill="var(--accent-text)">PortfolioAggregator</text>
+
+              <rect x="822" y="16" width="122" height="46" rx="8" fill="var(--svg-header)" stroke="var(--border-strong)" />
+              <text x="883" y="43" fill="var(--text)">Dashboard / Graph</text>
+            </g>
+
+            <!-- Bottom Participant Boxes -->
+            <g font-size="11.5" font-weight="700" text-anchor="middle">
+              <rect x="16" y="438" width="128" height="40" rx="8" fill="var(--svg-header)" stroke="var(--border-strong)" />
+              <text x="80" y="462" fill="var(--text)">User (+ Sheet)</text>
+
+              <rect x="164" y="438" width="152" height="40" rx="8" fill="var(--svg-header)" stroke="var(--border-strong)" />
+              <text x="240" y="462" fill="var(--text)">ExpressionEvaluator</text>
+
+              <rect x="334" y="438" width="152" height="40" rx="8" fill="var(--svg-header)" stroke="var(--border-strong)" />
+              <text x="410" y="462" fill="var(--text)">ValuationRepository</text>
+
+              <rect x="506" y="438" width="116" height="40" rx="8" fill="var(--svg-header)" stroke="var(--border-strong)" />
+              <text x="564" y="462" fill="var(--text)">Drift SQLite</text>
+
+              <rect x="640" y="438" width="168" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+              <text x="724" y="462" fill="var(--accent-text)">Riverpod + Aggregator</text>
+
+              <rect x="822" y="438" width="122" height="40" rx="8" fill="var(--svg-header)" stroke="var(--border-strong)" />
+              <text x="883" y="462" fill="var(--text)">Dashboard / Graph</text>
+            </g>
+
+            <!-- 1. U -> E -->
+            <line x1="80" y1="100" x2="236" y2="100" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-solid)" />
+            <rect x="88" y="74" width="290" height="20" rx="5" fill="var(--svg-pill)" stroke="var(--border)" />
+            <text x="95" y="88" class="svg-mono" font-size="10.5" fill="var(--text)">1. Type "420000 + 25000" + select entry_date</text>
+
+            <!-- 2. E --> U -->
+            <line x1="240" y1="142" x2="84" y2="142" stroke="var(--locked)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-dashed)" />
+            <rect x="88" y="116" width="356" height="20" rx="5" fill="var(--svg-pill)" stroke="var(--border)" />
+            <text x="95" y="130" class="svg-mono" font-size="10.5" fill="var(--text)">2. EvalValid(445000.0) -&gt; Live Delta "+₹25,000 (+5.95%)"</text>
+
+            <!-- 3. U -> R -->
+            <line x1="80" y1="184" x2="406" y2="184" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-solid)" />
+            <rect x="172" y="159" width="146" height="20" rx="5" fill="var(--svg-pill)" stroke="var(--border)" />
+            <text x="245" y="173" class="svg-mono" font-size="10.5" text-anchor="middle" fill="var(--text)">3. Tap Save Valuation</text>
+
+            <!-- 4. R -> D -->
+            <line x1="410" y1="228" x2="560" y2="228" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-solid)" />
+            <rect x="336" y="202" width="442" height="20" rx="5" fill="var(--svg-pill)" stroke="var(--border)" />
+            <text x="344" y="216" class="svg-mono" font-size="10.5" fill="var(--text)">4. INSERT valuation_entries (amount=445000.0, entry_date, created_at=now)</text>
+
+            <!-- 5. D --> P -->
+            <line x1="564" y1="272" x2="720" y2="272" stroke="var(--locked)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-dashed)" />
+            <rect x="520" y="246" width="268" height="20" rx="5" fill="var(--svg-pill)" stroke="var(--border)" />
+            <text x="654" y="260" class="svg-mono" font-size="10.5" text-anchor="middle" fill="var(--text)">5. Drift watch() stream emits updated rows</text>
+
+            <!-- 6. P -> P self loop -->
+            <path d="M 724 300 L 768 300 L 768 334 L 728 334" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-solid)" />
+            <rect x="444" y="305" width="484" height="22" rx="5" fill="var(--svg-pill)" stroke="var(--accent-border)" />
+            <text x="686" y="320" class="svg-mono" font-size="10.5" font-weight="600" text-anchor="middle" fill="var(--accent-text)">6. Carry-forward recompute (entry_date &lt;= t, latest created_at, archive cutoff)</text>
+
+            <!-- 7. P --> UI -->
+            <line x1="724" y1="372" x2="880" y2="372" stroke="var(--locked)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-dashed)" />
+            <rect x="536" y="346" width="388" height="20" rx="5" fill="var(--svg-pill)" stroke="var(--border)" />
+            <text x="730" y="360" class="svg-mono" font-size="10.5" text-anchor="middle" fill="var(--text)">7. Emit updated Total Worth, Liquid/Locked, &amp; TrendPoints</text>
+
+            <!-- 8. UI --> U -->
+            <line x1="884" y1="414" x2="84" y2="414" stroke="var(--locked)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-dashed)" />
+            <rect x="292" y="388" width="384" height="20" rx="5" fill="var(--svg-pill)" stroke="var(--border)" />
+            <text x="484" y="402" class="svg-mono" font-size="10.5" text-anchor="middle" fill="var(--text)">8. HapticFeedback + animated refresh (&lt; 10ms local compute)</text>
+          </svg>
+        </div>
+
+        <h3 class="algo-heading">Carry-Forward &amp; Archive Cutoff Algorithm (<code>PortfolioAggregator</code>)</h3>
+
+        <!-- Carry-Forward & Archive Cutoff Timeline SVG -->
+        <div class="diagram-card">
+          <div class="diagram-caption">
+            <span>Carry-Forward, Trend Sampling &amp; Archive Cutoff Timeline</span>
+            <span><code>entry_date &lt;= t</code> · max <code>(entry_date, created_at)</code> · <code>archived_date &lt;= t</code></span>
+          </div>
+          <svg class="diagram-svg" viewBox="0 0 900 320" role="img" aria-label="Carry-Forward and Archive Cutoff Timeline Diagram">
+            <rect x="0" y="0" width="900" height="320" rx="10" fill="var(--svg-bg)" />
+
+            <!-- Chart area: x=80..850, y=50..240 (baseline y=240 = 0.0) -->
+            <!-- Subtle horizontal guides -->
+            <line x1="80" y1="90" x2="850" y2="90" stroke="var(--svg-grid)" stroke-width="1" stroke-dasharray="4 4" />
+            <line x1="80" y1="140" x2="850" y2="140" stroke="var(--svg-grid)" stroke-width="1" stroke-dasharray="4 4" />
+            <line x1="80" y1="190" x2="850" y2="190" stroke="var(--svg-grid)" stroke-width="1" stroke-dasharray="4 4" />
+
+            <!-- Axes -->
+            <line x1="80" y1="44" x2="80" y2="245" stroke="var(--border-strong)" stroke-width="1.5" />
+            <line x1="80" y1="240" x2="860" y2="240" stroke="var(--border-strong)" stroke-width="1.5" />
+
+            <text x="70" y="244" class="svg-mono" font-size="11" text-anchor="end" fill="var(--text-muted)">0.0</text>
+            <text x="32" y="145" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(-90 32 145)" fill="var(--text-muted)">Effective Valuation on t</text>
+            <text x="465" y="298" font-size="11" font-weight="700" text-anchor="middle" fill="var(--text-muted)">Calendar Date t (YYYY-MM-DD)</text>
+
+            <!-- Key vertical date markers -->
+            <!-- Pre-history entry at x=130 -->
+            <line x1="130" y1="54" x2="130" y2="240" stroke="var(--svg-grid)" stroke-width="1.2" />
+            <!-- windowStart at x=230 -->
+            <line x1="230" y1="44" x2="230" y2="248" stroke="var(--locked)" stroke-width="1.5" stroke-dasharray="5 4" />
+            <!-- entryDate_1 at x=390 -->
+            <line x1="390" y1="54" x2="390" y2="248" stroke="var(--svg-grid)" stroke-width="1.2" />
+            <!-- entryDate_2 (tie-breaker) at x=540 -->
+            <line x1="540" y1="54" x2="540" y2="248" stroke="var(--svg-grid)" stroke-width="1.2" />
+            <!-- archived_date at x=690 -->
+            <line x1="690" y1="44" x2="690" y2="248" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="5 4" />
+            <!-- today at x=825 -->
+            <line x1="825" y1="44" x2="825" y2="248" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4" />
+
+            <!-- Pre-window carry-forward segment (muted) -->
+            <polyline points="80,240 130,240 130,180 230,180" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="4 3" />
+            <circle cx="130" cy="180" r="4.5" fill="var(--text-muted)" />
+
+            <!-- Ghost preserved history after archived_date -->
+            <line x1="690" y1="96" x2="825" y2="96" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="3 4" />
+            <text x="758" y="88" font-size="10" text-anchor="middle" fill="var(--text-muted)">Preserved history</text>
+            <text x="758" y="111" font-size="9.5" text-anchor="middle" fill="var(--text-muted)">(restored on unarchive)</text>
+
+            <!-- Active sampled carry-forward step series within (windowStart, today] -->
+            <polyline points="230,180 390,180 390,136 540,136 540,96 690,96 690,240 825,240" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" />
+
+            <!-- Key sampled nodes -->
+            <!-- windowStart anchor -->
+            <circle cx="230" cy="180" r="5.5" fill="var(--locked)" stroke="var(--svg-bg)" stroke-width="1.5" />
+            <!-- entryDate_1 -->
+            <circle cx="390" cy="136" r="5.5" fill="var(--accent)" stroke="var(--svg-bg)" stroke-width="1.5" />
+            <!-- entryDate_2 earlier created_at (superseded) & latest created_at (winner) -->
+            <circle cx="540" cy="156" r="4.5" fill="var(--svg-bg)" stroke="var(--text-muted)" stroke-width="2" />
+            <circle cx="540" cy="96" r="6" fill="var(--accent)" stroke="var(--svg-bg)" stroke-width="1.5" />
+            <!-- archived_date cutoff -->
+            <circle cx="690" cy="240" r="5.5" fill="var(--amber)" stroke="var(--svg-bg)" stroke-width="1.5" />
+            <!-- today anchor -->
+            <circle cx="825" cy="240" r="5.5" fill="var(--accent)" stroke="var(--svg-bg)" stroke-width="1.5" />
+
+            <!-- Annotations -->
+            <!-- Before first entry -->
+            <rect x="83" y="213" width="44" height="19" rx="4" fill="var(--svg-pill)" stroke="var(--border)" />
+            <text x="105" y="226" class="svg-mono" font-size="9.5" text-anchor="middle" fill="var(--text-muted)">0.0</text>
+
+            <!-- windowStart label -->
+            <rect x="176" y="18" width="108" height="22" rx="5" fill="var(--locked-soft)" stroke="var(--locked-border)" />
+            <text x="230" y="33" class="svg-mono" font-size="10" font-weight="700" text-anchor="middle" fill="var(--locked)">windowStart</text>
+            <text x="230" y="264" class="svg-mono" font-size="10" text-anchor="middle" fill="var(--locked)">1M..All start</text>
+
+            <!-- Carry-forward plateau label -->
+            <rect x="248" y="153" width="124" height="20" rx="5" fill="var(--svg-pill)" stroke="var(--border)" />
+            <text x="310" y="167" font-size="10" text-anchor="middle" fill="var(--text-secondary)">carry-forward value</text>
+
+            <!-- Delta preview callout -->
+            <path d="M 398 132 Q 465 104 529 98" fill="none" stroke="var(--locked)" stroke-width="1.4" stroke-dasharray="3 3" />
+            <rect x="380" y="72" width="142" height="22" rx="5" fill="var(--svg-pill)" stroke="var(--locked-border)" />
+            <text x="451" y="87" font-size="10" font-weight="600" text-anchor="middle" fill="var(--locked)">DeltaPreview vs prior</text>
+
+            <!-- Tie-breaker callout -->
+            <rect x="550" y="138" width="128" height="32" rx="5" fill="var(--svg-pill)" stroke="var(--border)" />
+            <text x="614" y="152" font-size="9.8" font-weight="700" text-anchor="middle" fill="var(--text)">Same-day tie-breaker</text>
+            <text x="614" y="164" class="svg-mono" font-size="9.5" text-anchor="middle" fill="var(--text-muted)">max(entry_date, created_at)</text>
+
+            <!-- archived_date label -->
+            <rect x="630" y="18" width="120" height="22" rx="5" fill="var(--amber-soft)" stroke="var(--amber-border)" />
+            <text x="690" y="33" class="svg-mono" font-size="10" font-weight="700" text-anchor="middle" fill="var(--amber)">archived_date</text>
+            <text x="690" y="264" class="svg-mono" font-size="10" text-anchor="middle" fill="var(--amber)">drops to 0.0</text>
+
+            <!-- today label -->
+            <rect x="794" y="18" width="62" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+            <text x="825" y="33" class="svg-mono" font-size="10" font-weight="700" text-anchor="middle" fill="var(--accent-text)">today</text>
+            <text x="825" y="264" class="svg-mono" font-size="10" text-anchor="middle" fill="var(--accent-text)">end anchor</text>
+
+            <!-- Axis tick labels for entry dates -->
+            <text x="130" y="264" class="svg-mono" font-size="10" text-anchor="middle" fill="var(--text-muted)">prior entry</text>
+            <text x="390" y="264" class="svg-mono" font-size="10" text-anchor="middle" fill="var(--text-secondary)">entry_date₁</text>
+            <text x="540" y="264" class="svg-mono" font-size="10" text-anchor="middle" fill="var(--text-secondary)">entry_date₂</text>
+          </svg>
+        </div>
+
+        <ol class="algo-list">
+          <li>
+            <strong>Effective Category Valuation on Date <code>t</code> (<code>YYYY-MM-DD</code>):</strong>
+            <ul>
+              <li>If <code>category.archived_date != null &amp;&amp; category.archived_date &lt;= t</code>, category contributes <code>0.0</code> (dropped from Total Worth from its archive date onward). Calling <code>unarchiveCategory(id)</code> clears <code>archived_date = NULL</code>, restoring the category and its preserved history.</li>
+              <li>Otherwise, select the single entry for <code>category.id</code> with <code>entry_date &lt;= t</code> maximizing <code>(entry_date, created_at)</code>. If none exists, contribute <code>0.0</code>.</li>
+            </ul>
+          </li>
+          <li>
+            <strong>Trend Series Sampling (<code>computeSeries</code> / <code>computeCategorySeries</code>):</strong>
+            <ul>
+              <li>Anchor each range (<code>1M</code>, <code>3M</code>, <code>6M</code>, <code>1Y</code>, <code>All</code>) at <code>windowStart</code> (with its carry-forward value as of <code>windowStart</code>), include every distinct <code>entry_date</code> (and <code>archived_date</code> cutoff if applicable) inside <code>(windowStart, today]</code>, and anchor at <code>today</code> so multi-year <code>All</code> graphs stay crisp and fast without generating thousands of redundant daily points.</li>
+            </ul>
+          </li>
+          <li>
+            <strong>Delta Preview on Check-In (<code>entryDate</code>, <code>candidateAmount</code>):</strong>
+            <ul>
+              <li>Compare <code>candidateAmount</code> against the latest entry for that category strictly preceding <code>(entryDate, now)</code> — i.e., <code>entry_date &lt; entryDate</code> or (<code>entry_date == entryDate</code> and existing <code>created_at &lt; now</code>). If none exists, display absolute value context only and omit percentage delta (<a href="../ux-epic-fintrack-phase-1/EXPERIENCE.md#state-patterns"><code>EXPERIENCE.md#state-patterns</code></a>).</li>
+            </ul>
+          </li>
+        </ol>
+      </section>
+
+      <!-- 6. Invariants and decisions -->
+      <section class="section-card" id="invariants-and-decisions">
+        <div class="section-header">
+          <h2><span class="section-num">06</span> Invariants and decisions</h2>
+          <a class="anchor-link" href="#invariants-and-decisions" aria-label="Permalink to Invariants and decisions">#invariants-and-decisions</a>
+        </div>
+
+        <div class="ad-stack">
+          <article class="ad-card" id="AD-1" data-stories="S1 S2 S3 S4">
+            <div class="ad-header">
+              <div class="ad-title-wrap">
+                <span class="ad-id">AD-1</span>
+                <h3 class="ad-title">Typed Local Persistence with Drift (<code>drift</code> + <code>drift_flutter</code>)</h3>
+                <span class="badge badge-adopted">[ADOPTED]</span>
+              </div>
+              <a class="anchor-link" href="#AD-1">#AD-1</a>
+            </div>
+            <div class="ad-grid">
+              <div class="ad-field">
+                <div class="ad-field-label">Binds</div>
+                <div><a class="badge" href="#S1">S1</a> <a class="badge" href="#S2">S2</a> <a class="badge" href="#S3">S3</a> <a class="badge" href="#S4">S4</a></div>
+              </div>
+              <div class="ad-field">
+                <div class="ad-field-label">Prevents</div>
+                <div>Raw SQL string divergence across stories, missing reactive updates after check-in/edit/archive, and EOL <code>sqlite3_flutter_libs</code> linkage issues.</div>
+              </div>
+              <div class="ad-field">
+                <div class="ad-field-label">Rule</div>
+                <div>Persist <code>categories</code> and <code>valuation_entries</code> in a single Drift SQLite database opened via <code>drift_flutter</code>; expose reactive <code>watch*</code> streams rather than manual cache invalidation.</div>
+              </div>
+              <div class="ad-field">
+                <div class="ad-field-label">Why</div>
+                <div>Verified <a href="#KR-1"><code>KR-1</code></a> (<code>&lt; 10ms</code> local writes/queries keep check-in well under the <code>5s</code> Excellent user loop) and <a href="#INV-1"><code>INV-1</code></a> (<code>100%</code> offline on-device storage).</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="ad-card" id="AD-2" data-stories="S1 S2 S3 S4">
+            <div class="ad-header">
+              <div class="ad-title-wrap">
+                <span class="ad-id">AD-2</span>
+                <h3 class="ad-title">Double Monetary Storage with 2-Decimal Boundary Rounding</h3>
+                <span class="badge badge-adopted">[ADOPTED]</span>
+              </div>
+              <a class="anchor-link" href="#AD-2">#AD-2</a>
+            </div>
+            <div class="ad-grid">
+              <div class="ad-field">
+                <div class="ad-field-label">Binds</div>
+                <div><a class="badge" href="#S1">S1</a> <a class="badge" href="#S2">S2</a> <a class="badge" href="#S3">S3</a> <a class="badge" href="#S4">S4</a></div>
+              </div>
+              <div class="ad-field">
+                <div class="ad-field-label">Prevents</div>
+                <div>Unbounded floating-point noise in displayed sums and inconsistent decimal truncation across keypad evaluation vs. storage.</div>
+              </div>
+              <div class="ad-field">
+                <div class="ad-field-label">Rule</div>
+                <div>Store <code>amount</code> as SQLite <code>REAL</code> / Dart <code>double</code>, always normalizing with <code>roundToPaise(double v) =&gt; (v * 100).round() / 100.0</code> upon expression evaluation, repository write, and portfolio summation before formatting.</div>
+              </div>
+              <div class="ad-field">
+                <div class="ad-field-label">Why</div>
+                <div>Honors user decision for <code>double</code> storage while guaranteeing <code>2</code>-decimal (<code>paise</code>) consistency across <code>FR-5</code> and <code>FR-11</code>.</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="ad-card" id="AD-3" data-stories="S1 S2 S3 S4">
+            <div class="ad-header">
+              <div class="ad-title-wrap">
+                <span class="ad-id">AD-3</span>
+                <h3 class="ad-title">Reactive Stream State via <code>flutter_riverpod</code></h3>
+                <span class="badge badge-adopted">[ADOPTED]</span>
+              </div>
+              <a class="anchor-link" href="#AD-3">#AD-3</a>
+            </div>
+            <div class="ad-grid">
+              <div class="ad-field">
+                <div class="ad-field-label">Binds</div>
+                <div><a class="badge" href="#S1">S1</a> <a class="badge" href="#S2">S2</a> <a class="badge" href="#S3">S3</a> <a class="badge" href="#S4">S4</a></div>
+              </div>
+              <div class="ad-field">
+                <div class="ad-field-label">Prevents</div>
+                <div>Desynchronized Dashboard totals vs. Category Detail graphs after backdated edits, deletions, or category unarchival.</div>
+              </div>
+              <div class="ad-field">
+                <div class="ad-field-label">Rule</div>
+                <div>Derive <code>dashboardSnapshotProvider</code>, <code>portfolioTrendProvider(range)</code>, and <code>categoryDetailProvider(id, range)</code> directly from Drift <code>watch</code> stream providers through <code>PortfolioAggregator</code>.</div>
+              </div>
+              <div class="ad-field">
+                <div class="ad-field-label">Why</div>
+                <div>Eliminates manual event buses and makes carry-forward logic trivially unit-testable via <code>ProviderContainer</code> and pure Dart tests (<code>INST-3</code>).</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="ad-card" id="AD-4" data-stories="S1 S2 S3 S4">
+            <div class="ad-header">
+              <div class="ad-title-wrap">
+                <span class="ad-id">AD-4</span>
+                <h3 class="ad-title">Calendar Date Strings (<code>YYYY-MM-DD</code>) &amp; Archive Cutoff Rule</h3>
+              </div>
+              <a class="anchor-link" href="#AD-4">#AD-4</a>
+            </div>
+            <div class="ad-grid">
+              <div class="ad-field">
+                <div class="ad-field-label">Binds</div>
+                <div><a class="badge" href="#S1">S1</a> <a class="badge" href="#S2">S2</a> <a class="badge" href="#S3">S3</a> <a class="badge" href="#S4">S4</a></div>
+              </div>
+              <div class="ad-field">
+                <div class="ad-field-label">Prevents</div>
+                <div>Timezone-offset off-by-one bugs shifting a check-in across midnight or misordering historical entries vs. <code>archived_date</code>.</div>
+              </div>
+              <div class="ad-field">
+                <div class="ad-field-label">Rule</div>
+                <div>Store <code>entry_date</code> and <code>archived_date</code> as normalized local calendar strings (<code>YYYY-MM-DD</code>), while <code>created_at</code> uses UTC epoch milliseconds as the tie-breaker for multiple check-ins on the same <code>entry_date</code>. Categories with <code>archived_date &lt;= t</code> are excluded on date <code>t</code> (<a href="#INV-3"><code>INV-3</code></a>, <a href="#INV-4"><code>INV-4</code></a>).</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="ad-card" id="AD-5" data-stories="S3 S4">
+            <div class="ad-header">
+              <div class="ad-title-wrap">
+                <span class="ad-id">AD-5</span>
+                <h3 class="ad-title">Pure-Dart Inline Arithmetic Parser &amp; <code>fl_chart</code> Visualization</h3>
+              </div>
+              <a class="anchor-link" href="#AD-5">#AD-5</a>
+            </div>
+            <div class="ad-grid">
+              <div class="ad-field">
+                <div class="ad-field-label">Binds</div>
+                <div><a class="badge" href="#S3">S3</a> <a class="badge" href="#S4">S4</a></div>
+              </div>
+              <div class="ad-field">
+                <div class="ad-field-label">Prevents</div>
+                <div>Third-party expression-eval vulnerabilities/dependencies and inconsistent touch tooltip behavior across Dashboard and Category Detail charts.</div>
+              </div>
+              <div class="ad-field">
+                <div class="ad-field-label">Rule</div>
+                <div>Implement a pure-Dart recursive-descent arithmetic evaluator (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, standard precedence, explicit division-by-zero/negative guards) and wrap <code>fl_chart</code> in one shared <code>ValuationTrendChart</code> widget parameterized by <code>List&lt;TrendPoint&gt;</code> and time-range pills (<code>1M</code>, <code>3M</code>, <code>6M</code>, <code>1Y</code>, <code>All</code>).</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 7. Stack -->
+      <section class="section-card" id="stack">
+        <div class="section-header">
+          <h2><span class="section-num">07</span> Stack</h2>
+          <a class="anchor-link" href="#stack" aria-label="Permalink to Stack">#stack</a>
+        </div>
+        <p style="margin-top:0;color:var(--text-secondary);">
+          Verified <code>pub.dev</code> dependencies (<code>sqlite3_flutter_libs</code> intentionally omitted as EOL; <code>drift_flutter</code> handles native SQLite):
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Version</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>flutter</code></td>
+                <td><code>SDK (stable)</code></td>
+                <td>Cross-platform iOS &amp; Android UI runtime</td>
+              </tr>
+              <tr>
+                <td><code>drift</code></td>
+                <td><code>^2.35.3</code></td>
+                <td>Typed SQLite ORM, migrations, and reactive streams</td>
+              </tr>
+              <tr>
+                <td><code>drift_flutter</code></td>
+                <td><code>^0.3.0</code></td>
+                <td>Cross-platform native SQLite opener for Drift</td>
+              </tr>
+              <tr>
+                <td><code>flutter_riverpod</code></td>
+                <td><code>^3.5.0</code></td>
+                <td>Reactive state management &amp; DI over Drift streams</td>
+              </tr>
+              <tr>
+                <td><code>fl_chart</code></td>
+                <td><code>^1.3.2</code></td>
+                <td>Interactive actual-valuation line charts &amp; touch tooltips</td>
+              </tr>
+              <tr>
+                <td><code>intl</code></td>
+                <td><code>^0.20.3</code></td>
+                <td><code>en_IN</code> Indian lakh/crore number &amp; date formatting</td>
+              </tr>
+              <tr>
+                <td><code>drift_dev</code> <span class="badge">dev</span></td>
+                <td><code>^2.35.3</code></td>
+                <td>Compile-time Drift code generation</td>
+              </tr>
+              <tr>
+                <td><code>build_runner</code> <span class="badge">dev</span></td>
+                <td><code>^2.4.15</code></td>
+                <td>Dart build runner for Drift table generation</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. Spine impact and deferred -->
+      <section class="section-card" id="spine-impact-and-deferred">
+        <div class="section-header">
+          <h2><span class="section-num">08</span> Spine impact and deferred</h2>
+          <a class="anchor-link" href="#spine-impact-and-deferred" aria-label="Permalink to Spine impact and deferred">#spine-impact-and-deferred</a>
+        </div>
+        <ul class="kv-list">
+          <li class="kv-item">
+            <strong>Parent Spine Impact:</strong> None (standalone epic).
+          </li>
+          <li class="kv-item">
+            <strong>Deferred to <code>bmad-build</code>:</strong> Concrete directory layout (<code>lib/core/</code>, <code>lib/features/</code>), Riverpod provider file split, exact <code>fl_chart</code> axis tick density/colors from <a href="../ux-epic-fintrack-phase-1/DESIGN.md"><code>DESIGN.md</code></a>, <code>flutter create</code> organization/bundle identifiers.
+          </li>
+          <li class="kv-item">
+            <strong>Deferred to Phase 2+:</strong> <code>goals</code> table, Goal-vs-Actual / Expected-vs-Actual chart series, and <code>.fintrack</code> / JSON-CSV export-import serializers.
+          </li>
+        </ul>
+      </section>
+
+      <!-- 9. Open questions -->
+      <section class="section-card" id="open-questions">
+        <div class="section-header">
+          <h2><span class="section-num">09</span> Open questions</h2>
+          <a class="anchor-link" href="#open-questions" aria-label="Permalink to Open questions">#open-questions</a>
+        </div>
+        <div class="oq-card" id="OQ-2">
+          <div>
+            <strong>OQ-2 (Carried from PRD):</strong> Select OSS license and iOS/Android store bundle IDs before store submission (Owner: User; non-blocking for <code>S1</code>–<code>S4</code>).
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge badge-amber">Non-blocking</span>
+            <a class="anchor-link" href="#OQ-2">#OQ-2</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeButtons = [
+        document.getElementById('desktopThemeBtn'),
+        document.getElementById('mobileThemeBtn')
+      ].filter(Boolean);
+
+      function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        const label = theme === 'dark' ? 'Light' : 'Dark';
+        themeButtons.forEach((btn) => {
+          btn.textContent = label;
+          btn.setAttribute('aria-label', 'Switch to ' + label.toLowerCase() + ' theme');
+        });
+        try {
+          localStorage.setItem('fintrack-arch-theme', theme);
+        } catch (_) {}
+      }
+
+      let savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem('fintrack-arch-theme');
+      } catch (_) {}
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        applyTheme(savedTheme);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        applyTheme('dark');
+      } else {
+        applyTheme('light');
+      }
+
+      themeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          applyTheme(next);
+        });
+      });
+
+      // Mobile TOC drawer
+      const mobileTocBtn = document.getElementById('mobileTocBtn');
+      const sidebarNav = document.getElementById('sidebarNav');
+      if (mobileTocBtn && sidebarNav) {
+        mobileTocBtn.addEventListener('click', () => {
+          const isOpen = sidebarNav.classList.toggle('is-open');
+          mobileTocBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+        sidebarNav.querySelectorAll('a.toc-link, a.anchor-chip').forEach((link) => {
+          link.addEventListener('click', () => {
+            if (window.innerWidth < 1024) {
+              sidebarNav.classList.remove('is-open');
+              mobileTocBtn.setAttribute('aria-expanded', 'false');
+            }
+          });
+        });
+      }
+
+      // Story Seam filter across Story cards, Contract table rows, and AD cards
+      const storyDetails = {
+        all: 'Showing all stories (<code>S1</code>–<code>S4</code>): 5 shared contracts and 5 architectural decisions (<code>AD-1</code>–<code>AD-5</code>).',
+        S1: '<strong>Story S1</strong> — Consumes <code>CategoryRepository</code>, <code>InrFormatter</code> · Bound by <code>AD-1</code>, <code>AD-2</code>, <code>AD-3</code>, <code>AD-4</code> · Bootstraps workspace &amp; seed.',
+        S2: '<strong>Story S2</strong> — Consumes <code>CategoryRepository</code>, <code>ValuationRepository</code>, <code>PortfolioAggregator</code>, <code>InrFormatter</code> · Bound by <code>AD-1</code>, <code>AD-2</code>, <code>AD-3</code>, <code>AD-4</code>.',
+        S3: '<strong>Story S3</strong> — Consumes <code>ValuationRepository</code>, <code>PortfolioAggregator</code>, <code>ExpressionEvaluator</code>, <code>InrFormatter</code> · Bound by <code>AD-1</code>, <code>AD-2</code>, <code>AD-3</code>, <code>AD-4</code>, <code>AD-5</code>.',
+        S4: '<strong>Story S4</strong> — Consumes <code>ValuationRepository</code>, <code>PortfolioAggregator</code>, <code>InrFormatter</code> · Bound by <code>AD-1</code>, <code>AD-2</code>, <code>AD-3</code>, <code>AD-4</code>, <code>AD-5</code>.'
+      };
+
+      const filterButtons = document.querySelectorAll('[data-story-filter]');
+      const storyCards = document.querySelectorAll('[data-story-card]');
+      const contractRows = document.querySelectorAll('#story-seam-contracts tbody tr[data-stories]');
+      const adCards = document.querySelectorAll('.ad-card[data-stories]');
+      const filterSummary = document.getElementById('filterSummary');
+
+      function applyStoryFilter(story) {
+        filterButtons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.storyFilter === story));
+        });
+
+        storyCards.forEach((card) => {
+          const id = card.dataset.storyCard;
+          card.classList.toggle('is-selected', story !== 'all' && id === story);
+          card.classList.toggle('is-dimmed', story !== 'all' && id !== story);
+        });
+
+        contractRows.forEach((row) => {
+          const list = row.dataset.stories.split(' ');
+          const match = story === 'all' || list.includes(story);
+          row.classList.toggle('is-dimmed', !match);
+          row.classList.toggle('is-highlighted', story !== 'all' && match);
+        });
+
+        adCards.forEach((card) => {
+          const list = card.dataset.stories.split(' ');
+          const match = story === 'all' || list.includes(story);
+          card.classList.toggle('is-dimmed', !match);
+          card.classList.toggle('is-highlighted', story !== 'all' && match);
+        });
+
+        if (filterSummary && storyDetails[story]) {
+          filterSummary.innerHTML = storyDetails[story];
+        }
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => applyStoryFilter(btn.dataset.storyFilter));
+      });
+
+      storyCards.forEach((card) => {
+        const toggle = () => {
+          const target = card.dataset.storyCard;
+          const currentlyActive = document.querySelector('.story-pill[data-story-filter="' + target + '"]')?.getAttribute('aria-pressed') === 'true';
+          applyStoryFilter(currentlyActive ? 'all' : target);
+        };
+        card.addEventListener('click', toggle);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggle();
+          }
+        });
+      });
+
+      // Scroll-spy for sticky TOC
+      const sections = Array.from(document.querySelectorAll('main > section[id]'));
+      const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
+      if ('IntersectionObserver' in window && sections.length && tocLinks.length) {
+        const observer = new IntersectionObserver((entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length > 0) {
+            const activeId = visible[0].target.id;
+            tocLinks.forEach((link) => {
+              link.classList.toggle('active', link.getAttribute('href') === '#' + activeId);
+            });
+          }
+        }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+
+        sections.forEach((sec) => observer.observe(sec));
+      }
+    })();
+  </script>
+</body>
+</html>
